@@ -73,8 +73,13 @@ services:
     read_only: true
     cap_drop:
       - ALL
+    # El proceso maestro de nginx arranca como root: necesita CHOWN para sus carpetas temporales
+    # y SETUID/SETGID para pasar los workers al usuario sin privilegios "nginx".
     cap_add:
       - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
     tmpfs:
       - /var/cache/nginx:size=64m
       - /var/run:size=16m
