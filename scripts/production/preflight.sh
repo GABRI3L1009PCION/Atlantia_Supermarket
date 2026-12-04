@@ -60,6 +60,14 @@ esac
 
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" config --quiet
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" pull --quiet app nginx ml-api ml-worker
+
+# Con el perfil stateful-local, Laravel necesita Redis/MySQL/Meilisearch locales ya encendidos
+# incluso para los comandos de verificacion de abajo.
+case ",${COMPOSE_PROFILES:-}," in
+    *,stateful-local,*)
+        docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" up -d --wait mysql redis meilisearch
+        ;;
+esac
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" run --rm --no-deps app php artisan about --only=environment
 if [ "${ATLANTIA_PREFLIGHT_STRICT_INTEGRATIONS:-false}" = "true" ]; then
     docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" run --rm --no-deps app php artisan atlantia:integrations-readiness
