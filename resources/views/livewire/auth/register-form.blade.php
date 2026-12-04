@@ -188,6 +188,8 @@
         </label>
     </div>
 
+    <x-auth.turnstile />
+
     <button
         type="submit"
         class="inline-flex w-full items-center justify-center rounded-md bg-atlantia-wine px-4 py-2 text-sm font-semibold text-white transition focus:outline-none focus:ring-2 focus:ring-atlantia-rose focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 hover:bg-atlantia-wine-700"

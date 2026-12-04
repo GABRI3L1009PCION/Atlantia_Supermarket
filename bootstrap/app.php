@@ -13,6 +13,7 @@ use App\Http\Middleware\VendedorAprobado;
 use App\Http\Middleware\VerificarFirmaRecurrente;
 use App\Http\Middleware\VerificarMlServiceToken;
 use App\Http\Middleware\VerificarOwnership;
+use App\Http\Middleware\VerificarTurnstile;
 use App\Http\Middleware\VerificarWebhookHmac;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -80,6 +81,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'security.headers' => SecurityHeaders::class,
             /* Contador de intentos independiente por ruta (ver LimitarPorRuta). */
             'throttle' => LimitarPorRuta::class,
+            'turnstile' => VerificarTurnstile::class,
             'vendedor.aprobado' => VendedorAprobado::class,
             'verify.webhook.hmac' => VerificarWebhookHmac::class,
             'verify.webhook.recurrente' => VerificarFirmaRecurrente::class,

@@ -33,9 +33,9 @@ x-php-service: &php-service
     - ALL
   tmpfs:
     - /tmp:size=128m,mode=1777
-    - /usr/local/var/run:size=16m
-    - /usr/local/var/log:size=16m
-    - /var/www/html/bootstrap/cache:size=32m
+    - /usr/local/var/run:size=16m,mode=1777
+    - /usr/local/var/log:size=16m,mode=1777
+    - /var/www/html/bootstrap/cache:size=32m,mode=1777
   volumes:
     - app-storage:/var/www/html/storage
 
@@ -73,8 +73,13 @@ services:
     read_only: true
     cap_drop:
       - ALL
+    # El proceso maestro de nginx arranca como root: necesita CHOWN para sus carpetas temporales
+    # y SETUID/SETGID para pasar los workers al usuario sin privilegios "nginx".
     cap_add:
       - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
     tmpfs:
       - /var/cache/nginx:size=64m
       - /var/run:size=16m
@@ -82,11 +87,14 @@ services:
     volumes:
       # Solo lectura: nginx sirve las fotos subidas (storage/app/public) sin poder modificarlas.
       - app-storage:/var/www/html/storage:ro
+      # La config se toma del repositorio: un ajuste de nginx no obliga a reconstruir la imagen.
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       app:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost/nginx-health >/dev/null 2>&1 || exit 1"]
+      # 127.0.0.1 y no localhost: en Alpine localhost resuelve primero a ::1 y nginx escucha solo IPv4.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health >/dev/null 2>&1 || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -145,6 +153,8 @@ services:
   ml-api:
     <<: *service-defaults
     image: ${REGISTRY_IMAGE}/ml-api:${APP_IMAGE_TAG}
+    # Opcional: se enciende con COMPOSE_PROFILES=...,ml (necesita ~8 GB de RAM en total).
+    profiles: ["ml"]
     env_file:
       - ${ATLANTIA_SHARED_DIR:-/opt/atlantia/shared}/ml.env
     read_only: true
@@ -168,6 +178,8 @@ services:
   ml-worker:
     <<: *service-defaults
     image: ${REGISTRY_IMAGE}/ml-worker:${APP_IMAGE_TAG}
+    # Opcional: se enciende con COMPOSE_PROFILES=...,ml (necesita ~8 GB de RAM en total).
+    profiles: ["ml"]
     env_file:
       - ${ATLANTIA_SHARED_DIR:-/opt/atlantia/shared}/ml.env
     read_only: true

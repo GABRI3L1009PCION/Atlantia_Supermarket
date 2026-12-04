@@ -23,13 +23,13 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])
-        ->middleware('login.lockout')
+        ->middleware(['login.lockout', 'turnstile'])
         ->name('login.store');
 
     /* Acceso sin contrasena para clientes: codigo por WhatsApp o Google. */
     Route::get('/entrar/telefono', [AccesoRapidoController::class, 'telefono'])->name('acceso.telefono');
     Route::post('/entrar/telefono', [AccesoRapidoController::class, 'enviarCodigo'])
-        ->middleware('throttle:6,1')
+        ->middleware(['throttle:6,1', 'turnstile'])
         ->name('acceso.telefono.enviar');
     Route::post('/entrar/telefono/verificar', [AccesoRapidoController::class, 'verificarCodigo'])
         ->middleware('throttle:10,1')
@@ -41,11 +41,11 @@ Route::middleware('guest')->group(function (): void {
         ->name('acceso.google.callback');
 
     Route::get('/registro', [RegisterController::class, 'create'])->name('register');
-    Route::post('/registro', [RegisterController::class, 'store'])->middleware('throttle:registro')->name('register.store');
+    Route::post('/registro', [RegisterController::class, 'store'])->middleware(['throttle:registro', 'turnstile'])->name('register.store');
 
     Route::get('/password/forgot', [ForgotPasswordController::class, 'create'])->name('password.request');
     Route::post('/password/email', [ForgotPasswordController::class, 'store'])
-        ->middleware('throttle:6,1')
+        ->middleware(['throttle:6,1', 'turnstile'])
         ->name('password.email');
 
     Route::get('/password/reset/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');

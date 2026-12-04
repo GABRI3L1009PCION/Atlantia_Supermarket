@@ -2,7 +2,8 @@
 # Genera por primera vez la configuracion de produccion en este servidor.
 #
 #   bash scripts/production/init-config.sh <dominio> <tag-imagen> <correo-acme>
-#   ej: bash scripts/production/init-config.sh store.atlantiasystems.com v1.0.1 operaciones@atlantiasystems.com
+#   ej: bash scripts/production/init-config.sh store.atlantiasystems.com v1.0.2 operaciones@atlantiasystems.com
+#   Con predicciones ML (requiere ~8 GB de RAM): ATLANTIA_WITH_ML=true bash scripts/production/init-config.sh ...
 #
 # - Todas las claves internas (APP_KEY, MySQL, Redis, Meilisearch, tokens y webhooks) se generan
 #   aqui con openssl y nunca salen del servidor.
@@ -73,7 +74,12 @@ set_kv "$COMPOSE_ENV" ATLANTIA_DOMAIN "$DOMAIN"
 set_kv "$COMPOSE_ENV" ACME_EMAIL "$ACME_EMAIL"
 set_kv "$COMPOSE_ENV" MYSQL_BUFFER_POOL_SIZE 512M
 set_kv "$COMPOSE_ENV" MYSQL_MAX_CONNECTIONS 150
-set_kv "$COMPOSE_ENV" COMPOSE_PROFILES stateful-local
+# ML (predicciones) apagado por defecto: cabe en un servidor de 4 GB. ATLANTIA_WITH_ML=true lo enciende.
+if [ "${ATLANTIA_WITH_ML:-false}" = "true" ]; then
+    set_kv "$COMPOSE_ENV" COMPOSE_PROFILES stateful-local,ml
+else
+    set_kv "$COMPOSE_ENV" COMPOSE_PROFILES stateful-local
+fi
 chmod 644 "$COMPOSE_ENV"
 
 # ---------------------------------------------------------------- marketplace.env
@@ -98,6 +104,11 @@ set_kv "$M" MEILISEARCH_KEY "$MEILI_KEY"
 set_kv "$M" PAYMENT_GATEWAY_WEBHOOK_SECRET "$PAYMENT_GATEWAY_WEBHOOK_SECRET"
 set_kv "$M" RECURRENTE_SECRET_KEY CHANGE_ME_RECURRENTE_SK_LIVE
 set_kv "$M" RECURRENTE_WEBHOOK_SECRET CHANGE_ME_RECURRENTE_WEBHOOK_SECRET
+if [ "${ATLANTIA_WITH_ML:-false}" = "true" ]; then
+    set_kv "$M" ML_SERVICE_URL http://ml-api:8000/api/v1
+else
+    set_kv "$M" ML_SERVICE_URL ""
+fi
 set_kv "$M" ML_SERVICE_TOKEN "$ML_SERVICE_TOKEN"
 set_kv "$M" ML_WEBHOOK_SECRET "$ML_WEBHOOK_SECRET"
 set_kv "$M" COURIER_WEBHOOK_SECRET "$COURIER_WEBHOOK_SECRET"
