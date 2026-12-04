@@ -73,6 +73,8 @@
                             <a href="{{ route('password.request') }}" class="text-sm font-bold text-atlantia-wine hover:text-atlantia-wine-700">Olvidé mi contraseña</a>
                         </div>
 
+                        <x-auth.turnstile />
+
                         <x-ui.button type="submit" class="mt-1 w-full py-2.5 text-[0.95rem] shadow-[0_12px_22px_rgba(127,18,32,0.18)]">
                             Ingresar
                         </x-ui.button>

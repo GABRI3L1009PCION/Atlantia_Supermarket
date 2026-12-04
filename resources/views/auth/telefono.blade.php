@@ -11,6 +11,7 @@
                     <input id="telefono" name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" value="{{ old('telefono') }}" placeholder="5555 1234" required class="w-full border-0 px-3 py-3 text-base focus:ring-0">
                 </div>
                 @error('telefono') <p class="text-sm font-bold text-red-600">{{ $message }}</p> @enderror
+                <x-auth.turnstile />
                 <x-ui.button type="submit" class="w-full py-3">Enviarme el código</x-ui.button>
             </form>
         @else

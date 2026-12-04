@@ -108,6 +108,8 @@ class SecurityHeaders
             'https://api.mapbox.com',
             'https://maps.googleapis.com',
             'https://maps.gstatic.com',
+            /* Cloudflare Turnstile (anti-bots en login, registro y recuperacion). */
+            'https://challenges.cloudflare.com',
         ];
         $connectSrc = [
             "'self'",
@@ -118,6 +120,7 @@ class SecurityHeaders
         ];
         $frameSrc = [
             "'self'",
+            'https://challenges.cloudflare.com',
         ];
 
         /* Calculo de rutas (OSRM) para el seguimiento en vivo del pedido. */

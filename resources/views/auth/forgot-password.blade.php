@@ -5,6 +5,7 @@
     <form method="POST" action="{{ route('password.email') }}" class="space-y-4" data-protect-submit>
         @csrf
         <x-ui.input name="email" type="email" label="Correo electrónico" required />
+        <x-auth.turnstile />
         <x-ui.button type="submit" class="w-full">Enviar enlace</x-ui.button>
     </form>
     <x-slot:pie>
