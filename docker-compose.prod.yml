@@ -33,9 +33,9 @@ x-php-service: &php-service
     - ALL
   tmpfs:
     - /tmp:size=128m,mode=1777
-    - /usr/local/var/run:size=16m
-    - /usr/local/var/log:size=16m
-    - /var/www/html/bootstrap/cache:size=32m
+    - /usr/local/var/run:size=16m,mode=1777
+    - /usr/local/var/log:size=16m,mode=1777
+    - /var/www/html/bootstrap/cache:size=32m,mode=1777
   volumes:
     - app-storage:/var/www/html/storage
 
