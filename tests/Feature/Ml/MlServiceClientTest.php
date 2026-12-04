@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Ml;
 
+use App\Exceptions\MlServiceUnavailableException;
 use App\Models\Ml\MlPredictionLog;
 use App\Services\Ml\MlServiceClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,6 +35,27 @@ class MlServiceClientTest extends TestCase
             'estado' => 'success',
         ]);
         $this->assertSame(1, MlPredictionLog::query()->count());
+    }
+
+    /**
+     * Con ML_SERVICE_URL vacio (servidor sin ML) responde al instante con la excepcion de
+     * siempre, sin tocar la red ni llenar la tabla de auditoria, para que cada llamador use su alternativa.
+     */
+    public function test_ml_desactivado_falla_al_instante_sin_llamar_a_la_red(): void
+    {
+        config(['services.ml.mock' => false, 'services.ml.base_url' => '']);
+        Http::fake();
+
+        try {
+            app(MlServiceClient::class)->post('/predict/demand', ['producto_id' => 10]);
+            $this->fail('Debia lanzar MlServiceUnavailableException.');
+        } catch (MlServiceUnavailableException $exception) {
+            $this->assertStringContainsString('desactivado', $exception->getMessage());
+        }
+
+        Http::assertNothingSent();
+        $this->assertSame(0, MlPredictionLog::query()->count());
+        $this->getJson(route('health'))->assertJsonPath('ml_service', 'warning');
     }
 
     /**

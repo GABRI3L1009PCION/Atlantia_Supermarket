@@ -128,7 +128,10 @@ production_preflight() {
         require_value RECURRENTE_SECRET_KEY
         require_value RECURRENTE_WEBHOOK_SECRET
     fi
-    require_value ML_SERVICE_URL
+    # ML_SERVICE_URL vacio = microservicio ML apagado (servidor de 4 GB); los tokens se exigen igual.
+    if is_placeholder "${ML_SERVICE_URL:-}"; then
+        echo "Production warning: ML_SERVICE_URL is empty; ML features use their fallbacks." >&2
+    fi
     require_value ML_SERVICE_TOKEN
     require_value ML_WEBHOOK_SECRET
     require_value COURIER_WEBHOOK_SECRET

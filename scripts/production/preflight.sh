@@ -59,7 +59,11 @@ case ",${COMPOSE_PROFILES:-}," in
 esac
 
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" config --quiet
-docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" pull --quiet app nginx ml-api ml-worker
+imagenes=(app nginx)
+case ",${COMPOSE_PROFILES:-}," in
+    *,ml,*) imagenes+=(ml-api ml-worker) ;;
+esac
+docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" pull --quiet "${imagenes[@]}"
 
 # Con el perfil stateful-local, Laravel necesita Redis/MySQL/Meilisearch locales ya encendidos
 # incluso para los comandos de verificacion de abajo.

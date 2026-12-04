@@ -80,6 +80,12 @@ class MlServiceClient implements MlServiceClientInterface, MlServiceContract
     {
         $inicio = microtime(true);
 
+        /* ML apagado (ML_SERVICE_URL vacio, p. ej. servidor de 4 GB): se responde al instante con
+         * la excepcion de siempre para que cada llamador use su alternativa, sin tocar la red. */
+        if (! $this->usarMock() && $this->baseUrl() === '') {
+            throw new MlServiceUnavailableException('El microservicio ML esta desactivado.');
+        }
+
         try {
             if ($this->usarMock()) {
                 return $this->logSuccess($endpoint, $payload, $this->mock($endpoint, $payload), $inicio);
@@ -135,7 +141,7 @@ class MlServiceClient implements MlServiceClientInterface, MlServiceContract
      */
     private function baseUrl(): string
     {
-        return rtrim((string) config('services.ml.base_url', env('ML_SERVICE_URL', 'http://localhost:8000/api/v1')), '/');
+        return rtrim((string) config('services.ml.base_url'), '/');
     }
 
     /**

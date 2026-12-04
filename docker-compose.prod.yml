@@ -153,6 +153,8 @@ services:
   ml-api:
     <<: *service-defaults
     image: ${REGISTRY_IMAGE}/ml-api:${APP_IMAGE_TAG}
+    # Opcional: se enciende con COMPOSE_PROFILES=...,ml (necesita ~8 GB de RAM en total).
+    profiles: ["ml"]
     env_file:
       - ${ATLANTIA_SHARED_DIR:-/opt/atlantia/shared}/ml.env
     read_only: true
@@ -176,6 +178,8 @@ services:
   ml-worker:
     <<: *service-defaults
     image: ${REGISTRY_IMAGE}/ml-worker:${APP_IMAGE_TAG}
+    # Opcional: se enciende con COMPOSE_PROFILES=...,ml (necesita ~8 GB de RAM en total).
+    profiles: ["ml"]
     env_file:
       - ${ATLANTIA_SHARED_DIR:-/opt/atlantia/shared}/ml.env
     read_only: true
