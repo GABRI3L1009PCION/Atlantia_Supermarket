@@ -227,5 +227,66 @@
                 <div class="flex justify-end"><button type="submit" class="h-10 rounded-lg bg-atlantia-wine px-5 text-sm font-bold text-white hover:bg-atlantia-wine-700">Guardar precios de publicidad</button></div>
             </form>
         </article>
+
+        @php
+            $env = $errors->getBag('envios');
+            $municipiosEnvio = array_values(array_filter(array_keys((array) ($envios['mismo_municipio'] ?? [])), fn ($m) => $m !== 'default'));
+            $nombreMunicipio = fn ($m) => $m === 'Santo Tomas' ? 'Santo Tomás' : $m;
+            $celda = 'h-9 w-28 rounded-lg border border-atlantia-rose/30 px-2 text-sm';
+        @endphp
+        <article id="envios" class="rounded-xl border border-atlantia-rose/15 bg-white p-5">
+            <h2 class="text-base font-black text-atlantia-ink">Atlantia Envíos</h2>
+            <p class="text-xs text-atlantia-ink/55">Lo que paga una persona por mandar un paquete y lo que gana el repartidor. La diferencia y los recargos quedan para Atlantia. Aplica a los envíos nuevos.</p>
+            <form method="POST" action="{{ route('admin.precios-planes.envios') }}" class="mt-3 space-y-3" data-confirm="¿Guardar las tarifas de Atlantia Envíos?">
+                @csrf
+                @method('PUT')
+                <div class="overflow-x-auto rounded-lg border border-atlantia-rose/10">
+                    <table class="w-full min-w-[520px] text-left text-sm">
+                        <thead class="bg-atlantia-blush/40 text-xs text-atlantia-ink/60"><tr><th class="px-3 py-2">Recorrido</th><th class="px-3 py-2">Cobra al cliente (Q)</th><th class="px-3 py-2">Gana el repartidor (Q)</th><th class="px-3 py-2">Queda para Atlantia</th></tr></thead>
+                        <tbody>
+                            @foreach ($municipiosEnvio as $municipio)
+                                @php
+                                    $tarifa = $env->any() ? old("mismo_municipio.$municipio") : $envios['mismo_municipio'][$municipio];
+                                    $pago = $env->any() ? old("pago_repartidor.$municipio") : ($envios['pago_repartidor'][$municipio] ?? 0);
+                                @endphp
+                                <tr class="border-t border-atlantia-rose/10">
+                                    <td class="px-3 py-2 font-bold text-atlantia-ink">Dentro de {{ $nombreMunicipio($municipio) }}</td>
+                                    <td class="px-3 py-2"><input type="number" name="mismo_municipio[{{ $municipio }}]" step="0.01" min="1" required value="{{ $tarifa }}" class="{{ $celda }}"></td>
+                                    <td class="px-3 py-2"><input type="number" name="pago_repartidor[{{ $municipio }}]" step="0.01" min="1" required value="{{ $pago }}" class="{{ $celda }}"></td>
+                                    <td class="px-3 py-2 text-atlantia-ink/70">Q {{ number_format((float) $tarifa - (float) $pago, 2) }}</td>
+                                </tr>
+                            @endforeach
+                            @php
+                                $tarifa = $env->any() ? old('entre_municipios') : $envios['entre_municipios'];
+                                $pago = $env->any() ? old('pago_repartidor.entre_municipios') : ($envios['pago_repartidor']['entre_municipios'] ?? 0);
+                            @endphp
+                            <tr class="border-t border-atlantia-rose/10">
+                                <td class="px-3 py-2 font-bold text-atlantia-ink">Entre municipios</td>
+                                <td class="px-3 py-2"><input type="number" name="entre_municipios" step="0.01" min="1" required value="{{ $tarifa }}" class="{{ $celda }}"></td>
+                                <td class="px-3 py-2"><input type="number" name="pago_repartidor[entre_municipios]" step="0.01" min="1" required value="{{ $pago }}" class="{{ $celda }}"></td>
+                                <td class="px-3 py-2 text-atlantia-ink/70">Q {{ number_format((float) $tarifa - (float) $pago, 2) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="overflow-x-auto rounded-lg border border-atlantia-rose/10">
+                    <table class="w-full min-w-[420px] text-left text-sm">
+                        <thead class="bg-atlantia-blush/40 text-xs text-atlantia-ink/60"><tr><th class="px-3 py-2">Tamaño del paquete</th><th class="px-3 py-2">Recargo (Q, 0 = sin recargo)</th></tr></thead>
+                        <tbody>
+                            @foreach ((array) ($envios['tamanos'] ?? []) as $clave => $tamano)
+                                <tr class="border-t border-atlantia-rose/10">
+                                    <td class="px-3 py-2 font-bold text-atlantia-ink">{{ $tamano['nombre'] }}</td>
+                                    <td class="px-3 py-2"><input type="number" name="recargos[{{ $clave }}]" step="0.01" min="0" required value="{{ $env->any() ? old("recargos.$clave") : $tamano['recargo'] }}" class="{{ $celda }}"></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @if ($env->any())
+                    <p class="text-xs font-bold text-red-600">{{ $env->first() }}</p>
+                @endif
+                <div class="flex justify-end"><button type="submit" class="h-10 rounded-lg bg-atlantia-wine px-5 text-sm font-bold text-white hover:bg-atlantia-wine-700">Guardar tarifas de envíos</button></div>
+            </form>
+        </article>
     </section>
 @endsection

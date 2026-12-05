@@ -35,6 +35,7 @@ class AjustesMonetizacion
             'destacado' => (array) config('monetizacion.destacado', []),
             'patrocinado' => (array) config('monetizacion.patrocinado', []),
             'apertura' => (array) config('monetizacion.apertura', []),
+            'envios' => (array) config('monetizacion.envios', []),
         ];
 
         try {
@@ -67,7 +68,37 @@ class AjustesMonetizacion
             'monetizacion.destacado' => array_replace(self::$fabrica['destacado'], isset($publicidad['destacado_semana']) ? ['semana' => $publicidad['destacado_semana']] : []),
             'monetizacion.patrocinado' => array_replace(self::$fabrica['patrocinado'], isset($publicidad['patrocinado_semana']) ? ['semana' => $publicidad['patrocinado_semana']] : []),
             'monetizacion.apertura' => array_replace(self::$fabrica['apertura'], array_intersect_key((array) ($ajustes['apertura'] ?? []), ['activa' => 1, 'dias' => 1, 'hasta' => 1])),
+            'monetizacion.envios' => self::envios((array) ($ajustes['envios'] ?? [])),
         ]);
+    }
+
+    /**
+     * Tarifas de Atlantia Envios: solo se aplican montos de claves que ya existen en config.
+     *
+     * @param  array<string, mixed>  $guardado
+     * @return array<string, mixed>
+     */
+    private static function envios(array $guardado): array
+    {
+        $envios = self::$fabrica['envios'];
+
+        foreach (['mismo_municipio', 'pago_repartidor'] as $grupo) {
+            foreach ((array) ($guardado[$grupo] ?? []) as $clave => $monto) {
+                if (isset($envios[$grupo][$clave]) && is_numeric($monto)) {
+                    $envios[$grupo][$clave] = (float) $monto;
+                }
+            }
+        }
+        if (is_numeric($guardado['entre_municipios'] ?? null)) {
+            $envios['entre_municipios'] = (float) $guardado['entre_municipios'];
+        }
+        foreach ((array) ($guardado['recargos'] ?? []) as $tamano => $recargo) {
+            if (isset($envios['tamanos'][$tamano]) && is_numeric($recargo)) {
+                $envios['tamanos'][$tamano]['recargo'] = (float) $recargo;
+            }
+        }
+
+        return $envios;
     }
 
     /**
