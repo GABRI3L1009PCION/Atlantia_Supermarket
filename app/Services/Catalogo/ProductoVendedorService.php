@@ -174,7 +174,7 @@ class ProductoVendedorService
         $disk = config('filesystems.default') === 's3' ? 's3' : 'public';
 
         foreach ($imagenes as $index => $imagen) {
-            $path = $imagen->store('productos/'.$producto->uuid, $disk);
+            $path = app(CompresorImagenProducto::class)->guardar($imagen, 'productos/'.$producto->uuid, $disk);
 
             $producto
                 ->addMediaFromDisk($path, $disk)

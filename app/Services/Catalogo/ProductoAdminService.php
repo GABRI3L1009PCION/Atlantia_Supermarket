@@ -352,7 +352,7 @@ class ProductoAdminService
         $hasPrincipal = $producto->imagenes()->where('es_principal', true)->exists();
 
         foreach ($imagenes as $index => $imagen) {
-            $path = $imagen->store('productos/'.$producto->uuid, $disk);
+            $path = app(CompresorImagenProducto::class)->guardar($imagen, 'productos/'.$producto->uuid, $disk);
 
             $producto
                 ->addMediaFromDisk($path, $disk)
