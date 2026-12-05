@@ -41,7 +41,8 @@ class CatalogoController extends Controller
         /* 24 productos por carga: filas completas con 2, 3, 4 o 6 columnas. */
         $filters['per_page'] = $filters['per_page'] ?? 24;
 
-        $categories = Categoria::query()->active()->ordered()->get()->map(fn (Categoria $categoria): array => [
+        /* Solo categorias principales: al elegir una se incluyen los productos de sus subcategorias. */
+        $categories = Categoria::query()->active()->root()->ordered()->get()->map(fn (Categoria $categoria): array => [
             'id' => $categoria->id,
             'nombre' => $categoria->nombre,
             'image' => $this->categoryImageUrl($categoria),
