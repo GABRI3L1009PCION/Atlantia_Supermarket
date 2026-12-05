@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @include('layouts.partials.favicon')
+    @include('layouts.partials.vista-previa')
     <title>{{ $title ?? 'Atlantia Store' }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
