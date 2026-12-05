@@ -204,10 +204,14 @@ return [
     /* Producto patrocinado arriba de los resultados de busqueda y categoria. */
     'patrocinado' => ['semana' => 35, 'maximo_en_resultados' => 2],
 
-    /* Atlantia Envios (mensajeria para particulares). El repartidor gana el 70 %. */
+    /*
+    | Atlantia Envios (mensajeria para particulares). Editable en Admin > Precios de planes.
+    | El repartidor gana un monto fijo segun el recorrido; el resto (y los recargos) queda para Atlantia.
+    */
     'envios' => [
         'mismo_municipio' => ['Santo Tomas' => 25, 'Puerto Barrios' => 30, 'default' => 30],
         'entre_municipios' => 35,
+        'pago_repartidor' => ['Santo Tomas' => 20, 'Puerto Barrios' => 25, 'entre_municipios' => 30],
         'tamanos' => [
             'sobre' => ['nombre' => 'Sobre o documentos', 'recargo' => 0],
             'pequeno' => ['nombre' => 'Paquete pequeño (cabe en una mochila)', 'recargo' => 0],

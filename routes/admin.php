@@ -183,6 +183,7 @@ Route::prefix('admin')
         Route::get('/precios-planes', [PreciosPlanesController::class, 'index'])->name('precios-planes.index');
         Route::put('/precios-planes/apertura', [PreciosPlanesController::class, 'actualizarApertura'])->name('precios-planes.apertura');
         Route::put('/precios-planes/publicidad', [PreciosPlanesController::class, 'actualizarPublicidad'])->name('precios-planes.publicidad');
+        Route::put('/precios-planes/envios', [PreciosPlanesController::class, 'actualizarEnvios'])->name('precios-planes.envios');
         Route::put('/precios-planes/{plan}', [PreciosPlanesController::class, 'actualizarPlan'])->where('plan', '[a-z_]+')->name('precios-planes.plan');
         Route::post('/precios-planes/{plan}/restaurar', [PreciosPlanesController::class, 'restaurarPlan'])->where('plan', '[a-z_]+')->name('precios-planes.restaurar');
         Route::get('/denuncias', [DenunciaController::class, 'index'])->name('denuncias.index');

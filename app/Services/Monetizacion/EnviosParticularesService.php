@@ -28,6 +28,19 @@ class EnviosParticularesService
     }
 
     /**
+     * Lo que gana el repartidor: monto fijo segun el recorrido (no depende del tamano).
+     */
+    public static function pagoRepartidor(string $municipioOrigen, string $municipioDestino): float
+    {
+        $pagos = (array) config('monetizacion.envios.pago_repartidor', []);
+        $pago = $municipioOrigen === $municipioDestino
+            ? ($pagos[$municipioDestino] ?? null)
+            : ($pagos['entre_municipios'] ?? null);
+
+        return round((float) ($pago ?? self::cotizar($municipioOrigen, $municipioDestino, 'sobre') * 0.7), 2);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function solicitar(array $data): ExternalDeliveryOrder
@@ -62,7 +75,7 @@ class EnviosParticularesService
             /* Si paga quien recibe, el repartidor cobra el envio al entregar. */
             'amount_to_collect' => $pagaDestinatario ? $tarifa : 0,
             'delivery_fee' => $tarifa,
-            'courier_earning' => round($tarifa * 0.7, 2),
+            'courier_earning' => self::pagoRepartidor($data['origen_municipio'], $data['destino_municipio']),
             'metadata' => [
                 'servicio' => 'atlantia_envios',
                 'tamano' => $data['tamano'],

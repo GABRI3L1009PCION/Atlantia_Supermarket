@@ -35,6 +35,7 @@ class PreciosPlanesController extends Controller
             'banners' => (array) config('monetizacion.banners.posiciones', []),
             'destacado' => (float) config('monetizacion.destacado.semana'),
             'patrocinado' => (float) config('monetizacion.patrocinado.semana'),
+            'envios' => (array) config('monetizacion.envios', []),
             'apertura' => (array) config('monetizacion.apertura', []),
             'aperturaVigente' => PruebaAperturaService::vigente(),
             'enPrueba' => Vendor::query()->whereNotNull('prueba_usada_at')->orderByDesc('prueba_usada_at')->limit(50)
@@ -183,6 +184,45 @@ class PreciosPlanesController extends Controller
         $this->registrar($request, 'precios.publicidad_actualizada', $valor);
 
         return redirect()->route('admin.precios-planes.index')->withFragment('publicidad')->with('success', 'Guardamos los precios de publicidad. Aplican a las compras nuevas.');
+    }
+
+    /**
+     * Atlantia Envios: tarifa por recorrido, recargo por tamano y pago fijo al repartidor.
+     */
+    public function actualizarEnvios(Request $request): RedirectResponse
+    {
+        $fabrica = AjustesMonetizacion::fabrica('envios');
+        $municipios = array_values(array_filter(array_keys((array) ($fabrica['mismo_municipio'] ?? [])), fn ($m): bool => $m !== 'default'));
+        $tamanos = array_keys((array) ($fabrica['tamanos'] ?? []));
+
+        $monto = ['required', 'numeric', 'min:1', 'max:10000'];
+        $reglas = ['entre_municipios' => $monto, 'pago_repartidor.entre_municipios' => array_merge($monto, ['lte:entre_municipios'])];
+        foreach ($municipios as $municipio) {
+            $reglas["mismo_municipio.$municipio"] = $monto;
+            $reglas["pago_repartidor.$municipio"] = array_merge($monto, ["lte:mismo_municipio.$municipio"]);
+        }
+        foreach ($tamanos as $tamano) {
+            $reglas["recargos.$tamano"] = ['required', 'numeric', 'min:0', 'max:10000'];
+        }
+
+        $data = $request->validateWithBag('envios', $reglas, [
+            '*.required' => 'Escribe todos los montos.',
+            '*.*.required' => 'Escribe todos los montos.',
+            '*.*.min' => 'Los montos no pueden ser negativos ni cero.',
+            'recargos.*.min' => 'El recargo no puede ser negativo.',
+            'pago_repartidor.*.lte' => 'El pago al repartidor no puede ser mayor que la tarifa que paga el cliente.',
+        ]);
+
+        $valor = [
+            'mismo_municipio' => collect($municipios)->mapWithKeys(fn ($m): array => [$m => round((float) $data['mismo_municipio'][$m], 2)])->all(),
+            'entre_municipios' => round((float) $data['entre_municipios'], 2),
+            'pago_repartidor' => collect([...$municipios, 'entre_municipios'])->mapWithKeys(fn ($k): array => [$k => round((float) $data['pago_repartidor'][$k], 2)])->all(),
+            'recargos' => collect($tamanos)->mapWithKeys(fn ($t): array => [$t => round((float) $data['recargos'][$t], 2)])->all(),
+        ];
+        AjustesMonetizacion::guardar('envios', $valor, $request->user()->id);
+        $this->registrar($request, 'precios.envios_actualizados', $valor);
+
+        return redirect()->route('admin.precios-planes.index')->withFragment('envios')->with('success', 'Guardamos las tarifas de Atlantia Envíos. Aplican a los envíos nuevos.');
     }
 
     /**
