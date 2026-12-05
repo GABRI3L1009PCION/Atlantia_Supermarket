@@ -23,6 +23,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Vendor extends Model
 {
+    /** La tienda reparte y el envio es gratis para el cliente. */
+    public const ENTREGA_PROPIA_GRATIS = 'propio_gratis';
+
+    /** La tienda reparte y cobra su propio envio por zona. */
+    public const ENTREGA_PROPIA_COBRO = 'propio_cobro';
+
+    /** Reparte un repartidor de Atlantia con la tarifa fija de la zona. */
+    public const ENTREGA_ATLANTIA = 'atlantia';
+
+    public const MODOS_ENTREGA = [self::ENTREGA_PROPIA_GRATIS, self::ENTREGA_PROPIA_COBRO, self::ENTREGA_ATLANTIA];
+
     use HasFactory;
     use SoftDeletes;
 
@@ -33,6 +44,7 @@ class Vendor extends Model
      */
     protected $fillable = [
         'uuid',
+        'modo_entrega',
         'application_code',
         'user_id',
         'document_type',
@@ -347,5 +359,21 @@ class Vendor extends Model
     public function scopeMunicipio(Builder $query, string $municipio): Builder
     {
         return $query->where('municipio', $municipio);
+    }
+
+    /**
+     * Forma de reparto vigente. Mientras la tienda no elija, reparte Atlantia.
+     */
+    public function modoEntrega(): string
+    {
+        return in_array($this->modo_entrega, self::MODOS_ENTREGA, true) ? $this->modo_entrega : self::ENTREGA_ATLANTIA;
+    }
+
+    /**
+     * La tienda entrega sus pedidos con su propia gente.
+     */
+    public function repartePropio(): bool
+    {
+        return in_array($this->modoEntrega(), [self::ENTREGA_PROPIA_GRATIS, self::ENTREGA_PROPIA_COBRO], true);
     }
 }

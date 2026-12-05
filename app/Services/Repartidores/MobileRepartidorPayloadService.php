@@ -13,6 +13,7 @@ use App\Models\DeliveryZone;
 use App\Models\ExternalDeliveryOrder;
 use App\Models\Pedido;
 use App\Models\User;
+use App\Support\CuentasTransferencia;
 
 /**
  * Convierte datos operativos del repartidor en payloads estables para la app movil.
@@ -327,7 +328,7 @@ class MobileRepartidorPayloadService
                 'provider' => $collectionFlow === 'pos_on_delivery'
                     ? config('atlantia.payments.pos.provider')
                     : ($collectionFlow === 'bank_transfer_on_delivery'
-                        ? config('atlantia.payments.transfer.bank_name')
+                        ? CuentasTransferencia::activas()->pluck('banco')->unique()->join(' / ')
                         : null),
                 'instructions' => $this->paymentInstructions($collectionFlow, $pedido, $paymentPayload),
             ],

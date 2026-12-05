@@ -78,6 +78,7 @@ class VendorFactory extends Factory
 
         return [
             'uuid' => (string) Str::uuid(),
+            'modo_entrega' => 'atlantia',
             'user_id' => User::factory()->vendedor(),
             'business_name' => $businessName,
             'slug' => Str::slug($businessName.'-'.fake()->unique()->numberBetween(100, 999)),

@@ -75,6 +75,12 @@ class AutoAprobacionPagosDenunciasTest extends TestCase
         /* En su panel ve que su plan está pendiente de pago, con un botón para pagarlo. */
         $vendor->user->assignRole('vendedor');
         $vendor->user->forceFill(['email_verified_at' => now()])->save();
+
+        /* Configuración inicial obligatoria: primero elige cómo reparte. */
+        $this->actingAs($vendor->user->fresh())->get(route('vendedor.dashboard'))
+            ->assertRedirect(route('vendedor.zonas-entrega.index'));
+        $this->actingAs($vendor->user->fresh())->put(route('vendedor.reparto.update'), ['modo_entrega' => Vendor::ENTREGA_ATLANTIA]);
+
         $this->actingAs($vendor->user->fresh())->get(route('vendedor.dashboard'))
             ->assertOk()->assertSee('Tu plan Profesional está pendiente de pago')->assertSee('Pagar Q349 y activar');
     }

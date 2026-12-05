@@ -223,6 +223,10 @@ class LiquidacionesVendedorService
             $totales = $this->totales($ventas);
             $minimo = (float) config('monetizacion.pago_minimo_vendedor', 0);
 
+            if ($totales['neto'] < 0) {
+                throw ValidationException::withMessages(['pago' => 'Debes Q '.number_format(abs($totales['neto']), 2).' de comisiones de ventas que cobraste en efectivo. Se descuenta de tus próximas ventas.']);
+            }
+
             if ($ventas->isEmpty() || $totales['neto'] <= 0) {
                 throw ValidationException::withMessages(['pago' => 'Aún no tienes ventas entregadas pendientes de pago.']);
             }

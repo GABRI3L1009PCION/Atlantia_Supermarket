@@ -4,6 +4,8 @@ namespace App\Services\Geolocalizacion;
 
 use App\Models\Cliente\Direccion;
 use App\Models\DeliveryZone;
+use App\Models\Pedido;
+use App\Models\Vendor;
 use App\Models\VendorDeliveryZone;
 use App\Support\CoberturaColonias;
 use App\Support\Municipios;
@@ -100,19 +102,29 @@ class DeliveryCoverageService
             return null;
         }
 
-        if ($vendorId === null || $vendorId <= 0) {
-            return (float) $zone->costo_base;
-        }
+        $vendor = $vendorId === null || $vendorId <= 0 ? null : Vendor::query()->find($vendorId);
 
-        $vendorZone = VendorDeliveryZone::query()
-            ->where('vendor_id', $vendorId)
-            ->where('delivery_zone_id', $zone->id)
-            ->where('activa', true)
-            ->first();
+        /* Con repartidor de Atlantia rige la tarifa fija de la zona; si la tienda reparte, ella decide. */
+        return match ($vendor?->modoEntrega()) {
+            Vendor::ENTREGA_PROPIA_GRATIS => 0.0,
+            Vendor::ENTREGA_PROPIA_COBRO => (float) (VendorDeliveryZone::query()
+                ->where('vendor_id', $vendor->id)
+                ->where('delivery_zone_id', $zone->id)
+                ->value('costo_override') ?? $zone->costo_base),
+            default => (float) $zone->costo_base,
+        };
+    }
 
-        return $vendorZone?->costo_override !== null
-            ? (float) $vendorZone->costo_override
-            : (float) $zone->costo_base;
+    /**
+     * Pago fijo al repartidor por entregar este pedido, segun la zona de la direccion.
+     * Devuelve null si la zona no tiene pago configurado.
+     */
+    public function pagoRepartidorPara(Pedido $pedido): ?float
+    {
+        $direccion = $pedido->direccion;
+        $pago = $direccion === null ? null : $this->findActiveZoneFor($direccion)?->pago_repartidor;
+
+        return $pago === null ? null : (float) $pago;
     }
 
     /**

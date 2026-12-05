@@ -10,6 +10,7 @@ use App\Models\DeliveryRoute;
 use App\Models\Pedido;
 use App\Models\User;
 use App\Notifications\RepartidorLlegoNotification;
+use App\Services\Geolocalizacion\DeliveryCoverageService;
 use App\Services\Repartidores\CourierProfileService;
 use App\Services\Repartidores\CourierWalletService;
 use Illuminate\Database\Eloquent\Collection;
@@ -132,7 +133,7 @@ class PedidoRepartidorService
             $route->update($this->routeOperationalDefaults($pedido, [
                 'estado' => 'asignada',
                 'aceptada_at' => $route->aceptada_at ?? now(),
-                'estimated_earning' => $route->estimated_earning ?: $this->defaultEarning($pedido, $route),
+                'estimated_earning' => (float) $route->estimated_earning > 0 ? $route->estimated_earning : $this->defaultEarning($pedido, $route),
                 'payment_method' => $pedido->metodoPagoValor(),
                 'cash_to_collect' => $pedido->metodoPagoValor() === 'efectivo' ? $pedido->montoACobrar() : 0,
                 'tip_amount' => (float) $pedido->propina,
@@ -619,6 +620,12 @@ class PedidoRepartidorService
      */
     private function defaultEarning(Pedido $pedido, DeliveryRoute $route): float
     {
+        $pagoZona = app(DeliveryCoverageService::class)->pagoRepartidorPara($pedido);
+
+        if ($pagoZona !== null) {
+            return $pagoZona;
+        }
+
         $distanceBonus = ((float) $route->distancia_km) * 2.5;
         $deliveryFeeShare = ((float) $pedido->envio) * 0.75;
 

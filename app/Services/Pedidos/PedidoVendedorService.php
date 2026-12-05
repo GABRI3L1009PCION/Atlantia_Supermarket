@@ -2,7 +2,9 @@
 
 namespace App\Services\Pedidos;
 
+use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
+use App\Models\PaymentSplit;
 use App\Models\Pedido;
 use App\Models\User;
 use App\Services\Notificaciones\NotificadorPedidoService;
@@ -129,7 +131,11 @@ class PedidoVendedorService
         $opciones = [
             'confirmado' => 'Confirmar pedido',
             'preparando' => 'Empezar a preparar',
-            'listo_para_entrega' => $pedido->tipo_entrega === 'recoger' ? 'Listo para recoger' : 'Listo para el repartidor',
+            'listo_para_entrega' => match (true) {
+                $pedido->tipo_entrega === 'recoger' => 'Listo para recoger',
+                $pedido->reparto_por === 'vendedor' => 'Listo para salir a entregar',
+                default => 'Listo para el repartidor',
+            },
             'cancelado' => 'Cancelar pedido',
         ];
 
@@ -146,6 +152,17 @@ class PedidoVendedorService
 
         if ($pedido->tipo_entrega === 'recoger' && $actual === EstadoPedido::ListoParaEntrega) {
             $permitidos = ['entregado' => 'Entregado al cliente'] + $permitidos;
+        }
+
+        /* La tienda que reparte ella misma lleva el pedido hasta el cliente. */
+        if ($pedido->tipo_entrega !== 'recoger' && $pedido->reparto_por === 'vendedor') {
+            if ($actual === EstadoPedido::ListoParaEntrega) {
+                $permitidos = ['en_ruta' => 'Salí a entregar'] + $permitidos;
+            }
+
+            if ($actual === EstadoPedido::EnRuta) {
+                $permitidos = ['entregado' => 'Entregado al cliente'] + $permitidos;
+            }
         }
 
         return $permitidos;
@@ -193,6 +210,10 @@ class PedidoVendedorService
             if ($pedido->estado === EstadoPedido::Cancelado) {
                 app(CancelacionService::class)->alCancelarse($pedido, $user, 'tienda');
             }
+
+            if ($pedido->estado === EstadoPedido::Entregado) {
+                $this->registrarEfectivoCobradoPorTienda($pedido);
+            }
         });
 
         if ($pedido->estado === EstadoPedido::ListoParaEntrega) {
@@ -200,5 +221,28 @@ class PedidoVendedorService
         }
 
         return $pedido->refresh();
+    }
+
+    /**
+     * La tienda entrego y cobro en efectivo: ya tiene el dinero de la venta. Su pago de esa venta
+     * pasa a ser negativo (lo que debe de comision), y se descuenta de sus siguientes ventas.
+     */
+    private function registrarEfectivoCobradoPorTienda(Pedido $pedido): void
+    {
+        if ($pedido->metodoPagoValor() !== 'efectivo' || in_array($pedido->estadoPagoValor(), [EstadoPago::Pagado->value, EstadoPago::Aprobado->value], true)) {
+            return;
+        }
+
+        $pedido->update(['estado_pago' => EstadoPago::Pagado->value]);
+
+        PaymentSplit::query()
+            ->where('pedido_id', $pedido->id)
+            ->where('cobrado_por_vendedor', false)
+            ->whereNull('liquidacion_id')
+            ->get()
+            ->each(fn (PaymentSplit $split) => $split->update([
+                'cobrado_por_vendedor' => true,
+                'monto_neto_vendedor' => round((float) $split->monto_neto_vendedor - (float) $split->monto_bruto, 2),
+            ]));
     }
 }

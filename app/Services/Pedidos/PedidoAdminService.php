@@ -9,6 +9,7 @@ use App\Models\Pedido;
 use App\Models\PedidoEstado;
 use App\Models\PedidoHistorialEstado;
 use App\Models\User;
+use App\Services\Geolocalizacion\DeliveryCoverageService;
 use App\Services\Notificaciones\NotificadorPedidoService;
 use App\Services\Repartidores\DeliveryOfferService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -213,7 +214,8 @@ class PedidoAdminService
         $route = $pedido->deliveryRoute;
         $vendor = $pedido->vendor;
         $distance = (float) ($route?->distancia_km ?? 0);
-        $earning = round(max(15, ((float) $pedido->envio) * 0.75, 12 + ($distance * 2.5)), 2);
+        $earning = app(DeliveryCoverageService::class)->pagoRepartidorPara($pedido)
+            ?? round(max(15, ((float) $pedido->envio) * 0.75, 12 + ($distance * 2.5)), 2);
 
         return [
             'uuid' => $route?->uuid ?? (string) Str::uuid(),
@@ -229,7 +231,7 @@ class PedidoAdminService
                 : 'asignada',
             'asignada_at' => $route?->asignada_at ?? now(),
             'aceptada_at' => $repartidorAnterior === $repartidorId ? $route?->aceptada_at : null,
-            'estimated_earning' => $route?->estimated_earning ?: $earning,
+            'estimated_earning' => (float) $route?->estimated_earning > 0 ? $route->estimated_earning : $earning,
             'cash_to_collect' => $pedido->metodoPagoValor() === 'efectivo' ? $pedido->montoACobrar() : 0,
             'tip_amount' => (float) $pedido->propina,
             'cash_to_pay_pickup' => 0,

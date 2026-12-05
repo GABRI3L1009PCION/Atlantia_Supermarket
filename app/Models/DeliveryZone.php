@@ -33,6 +33,7 @@ class DeliveryZone extends Model
         'descripcion',
         'municipio',
         'costo_base',
+        'pago_repartidor',
         'latitude_centro',
         'longitude_centro',
         'poligono_geojson',
@@ -48,6 +49,7 @@ class DeliveryZone extends Model
     {
         return [
             'costo_base' => 'decimal:2',
+            'pago_repartidor' => 'decimal:2',
             'latitude_centro' => 'decimal:8',
             'longitude_centro' => 'decimal:8',
             'poligono_geojson' => 'array',

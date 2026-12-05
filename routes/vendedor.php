@@ -22,6 +22,7 @@ use App\Http\Controllers\Vendedor\ResenaController;
 use App\Http\Controllers\Vendedor\SoporteController;
 use App\Http\Controllers\Vendedor\SugerenciaReabastoController;
 use App\Http\Controllers\Vendedor\ZonaEntregaController;
+use App\Http\Middleware\ElegirFormaDeReparto;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,7 +37,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('vendedor')
     ->as('vendedor.')
-    ->middleware(['auth', 'verified', 'role:vendedor', 'throttle:60,1'])
+    ->middleware(['auth', 'verified', 'role:vendedor', 'throttle:60,1', ElegirFormaDeReparto::class])
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
 
@@ -94,6 +95,7 @@ Route::prefix('vendedor')
 
         Route::get('/zonas-entrega', [ZonaEntregaController::class, 'index'])->name('zonas-entrega.index');
         Route::put('/zonas-entrega', [ZonaEntregaController::class, 'sync'])->name('zonas-entrega.sync');
+        Route::put('/forma-de-reparto', [ZonaEntregaController::class, 'reparto'])->name('reparto.update');
 
         Route::get('/resenas', [ResenaController::class, 'index'])->name('resenas.index');
         Route::post('/resenas/{resena:uuid}/respuesta', [ResenaController::class, 'responder'])->middleware('throttle:30,1')->name('resenas.responder');

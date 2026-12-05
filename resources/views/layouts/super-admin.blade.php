@@ -74,6 +74,7 @@
         'Finanzas y control' => [
             ['label' => 'Utilidad', 'route' => route('admin.utilidad.index'), 'active' => request()->routeIs('admin.utilidad.*')],
             ['label' => 'Pagos a vendedores', 'route' => route('admin.liquidaciones.index'), 'active' => request()->routeIs('admin.liquidaciones.*')],
+            ['label' => 'Cuentas bancarias', 'route' => route('admin.cuentas-bancarias.index'), 'active' => request()->routeIs('admin.cuentas-bancarias.*')],
             ['label' => 'Comisiones', 'route' => route('admin.comisiones.index'), 'active' => request()->routeIs('admin.comisiones.*')],
             ['label' => 'Nóminas', 'route' => route('admin.nominas.index'), 'active' => request()->routeIs('admin.nominas.*')],
             ['label' => 'Cupones', 'route' => route('admin.cupones.index'), 'active' => request()->routeIs('admin.cupones.*')],

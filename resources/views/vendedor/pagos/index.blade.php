@@ -63,6 +63,11 @@
                 <p class="text-xs font-bold uppercase tracking-wide text-white/70">Disponible para cobrar</p>
                 <p class="mt-0.5 text-3xl font-black" data-saldo-disponible>Q {{ number_format($disponible['neto'], 2) }}</p>
                 <p class="text-xs text-white/70">{{ $disponible['ventas'] }} {{ $disponible['ventas'] === 1 ? 'venta entregada' : 'ventas entregadas' }} · ya con comisiones restadas</p>
+                @if ($disponible['neto'] < 0)
+                    <p class="mt-2 rounded-lg bg-white/15 px-3 py-2 text-xs font-bold text-white ring-1 ring-white/30">
+                        Debes Q {{ number_format(abs($disponible['neto']), 2) }} de comisiones de ventas que cobraste tú en efectivo. Se descuenta de tus próximas ventas.
+                    </p>
+                @endif
                 @if (! $tieneCuenta)
                     <a href="{{ route('vendedor.perfil-fiscal.edit') }}" class="mt-3 block rounded-lg bg-white/15 px-3 py-2 text-center text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/25">
                         Agrega tu cuenta bancaria para poder cobrar
@@ -182,7 +187,12 @@
                                                 <span class="block text-[11px] text-atlantia-ink/45">{{ $servicio->detalleTarifa($venta) }}</span>
                                             @endif
                                         </td>
-                                        <td class="px-4 py-3 text-right font-black text-atlantia-wine">Q {{ number_format((float) $venta->monto_neto_vendedor, 2) }}</td>
+                                        <td class="px-4 py-3 text-right font-black text-atlantia-wine">
+                                            Q {{ number_format((float) $venta->monto_neto_vendedor, 2) }}
+                                            @if ($venta->cobrado_por_vendedor)
+                                                <span class="block text-[11px] font-semibold text-atlantia-ink/45">Cobraste tú en efectivo</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>

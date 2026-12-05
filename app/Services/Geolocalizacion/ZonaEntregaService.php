@@ -176,6 +176,7 @@ class ZonaEntregaService
             'descripcion' => $data['descripcion'] ?? null,
             'municipio' => $data['municipio'],
             'costo_base' => $data['costo_base'],
+            'pago_repartidor' => $data['pago_repartidor'] ?? null,
             'latitude_centro' => $data['latitude_centro'] ?? null,
             'longitude_centro' => $data['longitude_centro'] ?? null,
             'poligono_geojson' => [

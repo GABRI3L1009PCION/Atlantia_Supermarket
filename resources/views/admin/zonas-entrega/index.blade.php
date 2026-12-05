@@ -268,6 +268,21 @@
                                     >
                                 </div>
                             </label>
+                            <label class="md:col-span-2">
+                                <span class="text-sm font-black text-atlantia-ink">Pago al repartidor por entrega</span>
+                                <div class="mt-2 flex overflow-hidden rounded-md border border-atlantia-rose/30">
+                                    <span class="bg-atlantia-blush px-4 py-3 text-sm font-black text-atlantia-wine">Q</span>
+                                    <input
+                                        name="pago_repartidor"
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        value="{{ old('pago_repartidor') }}"
+                                        class="w-full border-0 px-4 py-3 text-sm focus:ring-0"
+                                    >
+                                </div>
+                                <p class="mt-1 text-xs text-atlantia-ink/55">Lo que gana el repartidor por cada entrega en esta zona. La diferencia con el envio queda para Atlantia.</p>
+                            </label>
                         </div>
 
                         <div class="grid gap-4 md:grid-cols-2">
@@ -528,7 +543,11 @@
                                                 @endunless
                                             </p>
                                             <p class="text-xs text-atlantia-ink/60">
-                                                {{ $zona->municipio }} · <strong class="text-atlantia-ink">Q {{ number_format((float) $zona->costo_base, 2) }}</strong> · {{ $time }} min
+                                                {{ $zona->municipio }} · <strong class="text-atlantia-ink">Q {{ number_format((float) $zona->costo_base, 2) }}</strong>
+                                                @if ($zona->pago_repartidor !== null)
+                                                    · Repartidor <strong class="text-atlantia-ink">Q {{ number_format((float) $zona->pago_repartidor, 2) }}</strong>
+                                                @endif
+                                                · {{ $time }} min
                                                 @if (count($barrios) > 0)
                                                     · <span title="{{ implode(', ', $barrios) }}">{{ count($barrios) }} {{ count($barrios) === 1 ? 'colonia' : 'colonias' }}</span>
                                                 @endif
@@ -578,7 +597,7 @@
                                                 @if ($metadata['cobro_peso_volumen'] ?? false)
                                                     <input type="hidden" name="cobro_peso_volumen" value="1">
                                                 @endif
-                                                <div class="grid gap-2 sm:grid-cols-3">
+                                                <div class="grid gap-2 sm:grid-cols-4">
                                                     <label class="{{ $etiquetaZona }}">Municipio
                                                         <select name="municipio" class="{{ $campoZona }}">
                                                             @foreach ($municipios as $municipio)
@@ -587,6 +606,7 @@
                                                         </select>
                                                     </label>
                                                     <label class="{{ $etiquetaZona }}">Envío (Q)<input name="costo_base" type="number" step="0.01" value="{{ $zona->costo_base }}" class="{{ $campoZona }}"></label>
+                                                    <label class="{{ $etiquetaZona }}">Pago repartidor (Q)<input name="pago_repartidor" type="number" step="0.01" min="0" value="{{ $zona->pago_repartidor }}" class="{{ $campoZona }}"></label>
                                                     <label class="{{ $etiquetaZona }}">Tiempo (min)<input name="tiempo_estimado_min" type="number" value="{{ $time }}" class="{{ $campoZona }}"></label>
                                                 </div>
                                                 <label class="{{ $etiquetaZona }}">Colonias (separadas por coma)<input name="barrios" value="{{ implode(', ', $barrios) }}" class="{{ $campoZona }}"></label>

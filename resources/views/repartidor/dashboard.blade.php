@@ -644,12 +644,8 @@
                                 <form method="POST" action="{{ route('repartidor.pedidos.arrived-customer', $pedidoActual) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegue al cliente</button></form>
                                 <a href="{{ route('repartidor.pedidos.show', $pedidoActual) }}" class="rounded-md border border-atlantia-rose/25 px-4 py-2.5 text-center text-sm font-black text-atlantia-wine">Confirmar</a>
                             @elseif ($enRuta)
-                                <form method="POST" action="{{ route('repartidor.pedidos.deliver', $pedidoActual) }}" enctype="multipart/form-data" class="sm:col-span-2">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="file" name="foto_entrega" accept="image/*" class="mb-2 w-full rounded-md border border-atlantia-rose/25 p-2 text-sm">
-                                    <button class="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-black text-white">Pedido entregado</button>
-                                </form>
+                                {{-- La entrega se cierra en el detalle: ahi se pide el codigo del cliente y se confirma el cobro. --}}
+                                <a href="{{ route('repartidor.pedidos.show', $pedidoActual) }}" class="sm:col-span-2 rounded-md bg-emerald-600 px-4 py-2.5 text-center text-sm font-black text-white">Entregar pedido</a>
                             @else
                                 <a href="{{ route('repartidor.pedidos.show', $pedidoActual) }}" class="sm:col-span-2 rounded-md border border-atlantia-rose/25 px-4 py-2.5 text-center text-sm font-black text-atlantia-wine">Ver detalle</a>
                             @endif

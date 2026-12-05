@@ -20,6 +20,8 @@ class UpdateEntregaEstadoRequest extends FormRequest
             'latitude_inicio' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude_inicio' => ['nullable', 'numeric', 'between:-180,180'],
             'confirmation_code' => ['nullable', 'digits:4'],
+            'collection_confirmed' => ['nullable', 'boolean'],
+            'collection_reference' => ['nullable', 'string', 'max:80'],
             'pickup_issue_reason' => ['nullable', 'string', 'max:255'],
             'reason' => ['nullable', 'string', 'max:255'],
         ];
