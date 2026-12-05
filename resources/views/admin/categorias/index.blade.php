@@ -84,7 +84,7 @@
                     class="px-4 py-3 transition hover:bg-atlantia-cream/50"
                     data-category-card
                     data-name="{{ strtolower($categoria->nombre) }}"
-                    data-search="{{ strtolower($categoria->nombre.' '.$categoria->slug.' '.$categoria->descripcion) }}"
+                    data-search="{{ strtolower($categoria->nombre.' '.$categoria->slug.' '.$categoria->descripcion.' '.$categoria->children->pluck('nombre')->implode(' ')) }}"
                     data-order="{{ $categoria->orden }}"
                     data-active="{{ $categoria->is_active ? '1' : '0' }}"
                 >
@@ -146,6 +146,57 @@
                         @endif
                     </div>
                   </div>
+
+                  {{-- Subcategorias: se muestran debajo de su categoria para poder editarlas o desactivarlas. --}}
+                  @if ($categoria->children->isNotEmpty())
+                    <ul class="mt-3 space-y-1.5 border-l-2 border-atlantia-rose/20 pl-4 sm:ml-6" aria-label="Subcategorías de {{ $categoria->nombre }}">
+                        @foreach ($categoria->children as $hija)
+                            @php $hijaImagenUrl = $categoriaImagenUrl($hija->imagen); @endphp
+                            <li class="flex flex-col gap-2 rounded-xl bg-atlantia-cream/40 px-3 py-2 sm:flex-row sm:items-center" data-subcategory-row>
+                                <div class="flex min-w-0 flex-1 items-center gap-3">
+                                    <span class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-atlantia-rose/15 bg-white">
+                                        @if ($hijaImagenUrl)
+                                            <img src="{{ $hijaImagenUrl }}" alt="" class="h-full w-full object-cover" loading="lazy">
+                                        @else
+                                            <span class="text-[11px] font-black text-atlantia-wine">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($hija->nombre, 0, 2)) }}</span>
+                                        @endif
+                                    </span>
+                                    <p class="flex min-w-0 flex-wrap items-center gap-2">
+                                        <span class="text-sm font-bold text-atlantia-ink">{{ $hija->nombre }}</span>
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-atlantia-ink/40">Subcategoría</span>
+                                        @unless ($hija->is_active)
+                                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600">Inactiva</span>
+                                        @endunless
+                                    </p>
+                                </div>
+                                <span class="shrink-0 text-xs text-atlantia-ink/60"><strong class="text-sm text-atlantia-ink">{{ number_format((int) ($hija->productos_count ?? 0)) }}</strong> productos</span>
+                                <div class="flex shrink-0 gap-1.5 sm:w-[11rem] sm:justify-end">
+                                    <button
+                                        type="button"
+                                        class="rounded-lg border border-atlantia-rose/30 px-3 py-1.5 text-xs font-black text-atlantia-wine transition hover:bg-atlantia-blush"
+                                        data-edit-category
+                                        data-action="{{ route('admin.categorias.update', $hija) }}"
+                                        data-id="{{ $hija->id }}"
+                                        data-parent-id="{{ $hija->parent_id }}"
+                                        data-name="{{ e($hija->nombre) }}"
+                                        data-slug="{{ e($hija->slug) }}"
+                                        data-description="{{ e($hija->descripcion) }}"
+                                        data-order="{{ $hija->orden }}"
+                                        data-active="{{ $hija->is_active ? '1' : '0' }}"
+                                        data-image="{{ $hijaImagenUrl }}"
+                                    >Editar</button>
+                                    @if ($hija->is_active)
+                                        <form method="POST" action="{{ route('admin.categorias.destroy', $hija) }}" data-confirm="¿Desactivar la subcategoría {{ $hija->nombre }}? Dejará de verse en la tienda.">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-black text-atlantia-ink/55 transition hover:bg-red-50 hover:text-red-700">Desactivar</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                  @endif
                 </article>
             @empty
                 <div class="px-4 py-12 text-center">

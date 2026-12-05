@@ -25,7 +25,7 @@ class CategoriaService
         Cache::forget('categorias');
 
         return Categoria::query()
-            ->with('children')
+            ->with(['children' => fn ($query) => $query->withCount('productos')->ordered()])
             ->withCount('productos')
             ->root()
             ->ordered()
