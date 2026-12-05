@@ -8,6 +8,7 @@ use App\Models\PaymentSplit;
 use App\Models\Pedido;
 use App\Models\PedidoItem;
 use App\Models\User;
+use App\Models\Vendor;
 use App\Services\Geolocalizacion\DeliveryCoverageService;
 use App\Support\Iva;
 use Illuminate\Support\Collection;
@@ -78,19 +79,21 @@ class SplitMultivendedorService
         $hijos->each(function (Pedido $pedidoHijo) use ($payment, $tiendas): void {
             /* Durante la prueba gratis de la promoción de apertura no se cobra comisión. */
             $commissionRate = (float) ($pedidoHijo->vendor?->comisionVigente() ?? 0);
-            /* La venta del comercio es solo su mercaderia: el envio es del repartidor y Atlantia, no del vendedor. */
+            /* La venta del comercio es su mercaderia; el envio es de Atlantia salvo que la tienda reparta. */
             $gross = round(max(0, (float) $pedidoHijo->total - (float) $pedidoHijo->envio), 2);
             $commission = round($gross * ($commissionRate / 100), 2);
             $tarifaPasarela = self::tarifaPasarela((string) ($payment->metodo?->value ?? $payment->metodo), $gross, $tiendas);
+            /* Si la tienda reparte, su envio se le paga completo y sin comision. */
+            $envioTienda = $pedidoHijo->reparto_por === 'vendedor' ? round((float) $pedidoHijo->envio, 2) : 0.0;
 
             PaymentSplit::query()->create([
                 'payment_id' => $payment->id,
                 'vendor_id' => $pedidoHijo->vendor_id,
                 'pedido_id' => $pedidoHijo->id,
-                'monto_bruto' => $gross,
+                'monto_bruto' => round($gross + $envioTienda, 2),
                 'comision_atlantia' => $commission,
                 'comision_pasarela' => $tarifaPasarela,
-                'monto_neto_vendedor' => round(max(0, $gross - $commission - $tarifaPasarela), 2),
+                'monto_neto_vendedor' => round(max(0, $gross - $commission - $tarifaPasarela) + $envioTienda, 2),
                 'estado' => 'pendiente',
                 'liquidado_at' => null,
             ]);
@@ -152,7 +155,22 @@ class SplitMultivendedorService
             'facturacion_email' => $data['facturacion_email'] ?? null,
             'notas' => $data['notas'] ?? null,
             'tipo_entrega' => $data['tipo_entrega'] ?? 'domicilio',
+            'reparto_por' => $this->repartoPor($vendorId, $data),
         ]);
+    }
+
+    /**
+     * Quien lleva el pedido: la tienda si eligio repartir ella misma, si no Atlantia.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function repartoPor(?int $vendorId, array $data): string
+    {
+        if (($data['tipo_entrega'] ?? 'domicilio') === 'recoger' || $vendorId === null) {
+            return 'atlantia';
+        }
+
+        return Vendor::query()->find($vendorId)?->repartePropio() ? 'vendedor' : 'atlantia';
     }
 
     /**

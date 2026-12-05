@@ -53,7 +53,7 @@
                         @if ($metodo === 'efectivo')
                             Efectivo
                         @elseif ($metodo === 'transferencia')
-                            Transferencia bancaria al entregar
+                            Transferencia o depósito
                         @elseif ($tarjetaEnLinea)
                             Tarjeta de credito o debito en linea
                         @else
@@ -127,11 +127,13 @@
                     Cobro al entregar
                 </span>
             </div>
-            <div class="mt-3 rounded-lg border border-white/70 bg-white/80 px-4 py-3 text-xs leading-5 text-atlantia-ink/70">
-                <p><span class="font-bold text-atlantia-ink">Banco:</span> {{ config('atlantia.payments.transfer.bank_name', 'Pendiente de configurar') }}</p>
-                <p><span class="font-bold text-atlantia-ink">Cuenta:</span> {{ config('atlantia.payments.transfer.account_number', 'Pendiente de configurar') }}</p>
-                <p><span class="font-bold text-atlantia-ink">Titular:</span> {{ config('atlantia.payments.transfer.account_name', 'Pendiente de configurar') }}</p>
-            </div>
+            @foreach ($cuentasTransferencia as $cuenta)
+                <div class="mt-3 rounded-lg border border-white/70 bg-white/80 px-4 py-3 text-xs leading-5 text-atlantia-ink/70" data-cuenta-transferencia>
+                    <p><span class="font-bold text-atlantia-ink">Banco:</span> {{ $cuenta['banco'] }}</p>
+                    <p><span class="font-bold text-atlantia-ink">Cuenta{{ $cuenta['tipo'] !== '' ? ' '.strtolower($cuenta['tipo']) : '' }}:</span> {{ $cuenta['numero'] }}</p>
+                    <p><span class="font-bold text-atlantia-ink">A nombre de:</span> {{ $cuenta['titular'] }}</p>
+                </div>
+            @endforeach
             <div class="relative mt-3">
                 <input
                     id="referencia_bancaria"

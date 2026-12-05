@@ -17,17 +17,24 @@ class UpdatePedidoEstadoRequest extends FormRequest
         return [
             'estado' => [
                 'required',
-                'in:confirmado,preparando,listo_para_entrega,entregado,cancelado',
+                'in:confirmado,preparando,listo_para_entrega,en_ruta,entregado,cancelado',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if ($value !== 'entregado') {
+                    if (! in_array($value, ['en_ruta', 'entregado'], true)) {
                         return;
                     }
-                    /* Solo los pedidos para recoger en tienda los entrega el comercio, y cuando ya estan listos. */
+                    /* El comercio entrega los pedidos que recogen en tienda y los que reparte el mismo. */
                     $pedido = $this->route('pedido');
-                    if (! $pedido instanceof Pedido || $pedido->tipo_entrega !== 'recoger') {
-                        $fail('Solo puedes marcar como entregados los pedidos que el cliente recoge en tienda.');
-                    } elseif ($pedido->estadoValor() !== 'listo_para_entrega') {
+                    $reparteTienda = $pedido instanceof Pedido && $pedido->tipo_entrega !== 'recoger' && $pedido->reparto_por === 'vendedor';
+                    $recoge = $pedido instanceof Pedido && $pedido->tipo_entrega === 'recoger';
+
+                    if (! $reparteTienda && ! $recoge) {
+                        $fail('Este pedido lo entrega un repartidor de Atlantia.');
+                    } elseif ($value === 'en_ruta' && ! $reparteTienda) {
+                        $fail('Solo sales a entregar los pedidos que repartes tú.');
+                    } elseif ($value === 'entregado' && $recoge && $pedido->estadoValor() !== 'listo_para_entrega') {
                         $fail('Marca el pedido como listo antes de entregarlo al cliente.');
+                    } elseif ($value === 'entregado' && $reparteTienda && $pedido->estadoValor() !== 'en_ruta') {
+                        $fail('Marca primero que saliste a entregar el pedido.');
                     }
                 },
             ],

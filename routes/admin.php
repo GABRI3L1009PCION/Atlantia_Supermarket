@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AntifraudeController;
 use App\Http\Controllers\Admin\AuditoriaController;
 use App\Http\Controllers\Admin\CategoriaController;
 use App\Http\Controllers\Admin\ComisionController;
+use App\Http\Controllers\Admin\CuentaBancariaController;
 use App\Http\Controllers\Admin\CuponController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DatosMercadoController;
@@ -198,6 +199,11 @@ Route::prefix('admin')
         Route::get('/dte/{dte:uuid}', [DteController::class, 'show'])->name('dte.show');
         Route::post('/dte/{dte:uuid}/retry', [DteController::class, 'retry'])->name('dte.retry');
         Route::post('/dte/{dte:uuid}/anular', [DteController::class, 'anular'])->name('dte.anular');
+
+        Route::get('/cuentas-bancarias', [CuentaBancariaController::class, 'index'])->name('cuentas-bancarias.index');
+        Route::post('/cuentas-bancarias', [CuentaBancariaController::class, 'store'])->name('cuentas-bancarias.store');
+        Route::put('/cuentas-bancarias/{cuenta}', [CuentaBancariaController::class, 'update'])->name('cuentas-bancarias.update');
+        Route::delete('/cuentas-bancarias/{cuenta}', [CuentaBancariaController::class, 'destroy'])->name('cuentas-bancarias.destroy');
 
         Route::get('/zonas-entrega', [ZonaEntregaController::class, 'index'])->name('zonas-entrega.index');
         Route::post('/zonas-entrega', [ZonaEntregaController::class, 'store'])->name('zonas-entrega.store');

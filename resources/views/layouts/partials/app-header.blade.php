@@ -120,7 +120,7 @@
                 ['label' => 'Reseñas', 'route' => route('vendedor.resenas.index'), 'active' => request()->routeIs('vendedor.resenas.*')],
             ],
             'Entregas y horario' => [
-                ['label' => 'Zonas de entrega', 'route' => route('vendedor.zonas-entrega.index'), 'active' => request()->routeIs('vendedor.zonas-entrega.*')],
+                ['label' => 'Reparto y zonas', 'route' => route('vendedor.zonas-entrega.index'), 'active' => request()->routeIs('vendedor.zonas-entrega.*')],
                 ['label' => 'Horario y pausa', 'route' => route('vendedor.operacion.edit'), 'active' => request()->routeIs('vendedor.operacion.*')],
             ],
             'Mi dinero' => [

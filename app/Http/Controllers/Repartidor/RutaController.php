@@ -33,9 +33,14 @@ class RutaController extends Controller
     /**
      * Muestra una ruta asignada.
      */
-    public function show(DeliveryRoute $route): View
+    public function show(DeliveryRoute $route): View|RedirectResponse
     {
         $this->authorize('view', $route);
+
+        /* El detalle del pedido ya tiene mapa, pasos y acciones de la entrega. */
+        if ($route->pedido !== null) {
+            return redirect()->route('repartidor.pedidos.show', $route->pedido);
+        }
 
         return view('repartidor.rutas.show', ['ruta' => $this->rutaOptimaService->detail($route)]);
     }

@@ -23,6 +23,7 @@ class UpdateZonaEntregaRequest extends FormRequest
             'descripcion' => ['nullable', 'string', 'max:500'],
             'municipio' => ['required', 'in:Puerto Barrios,Santo Tomas,Morales,Los Amates,Livingston,El Estor'],
             'costo_base' => ['required', 'numeric', 'min:0', 'max:999.99'],
+            'pago_repartidor' => ['nullable', 'numeric', 'min:0', 'max:999.99'],
             'tiempo_estimado_min' => ['nullable', 'integer', 'min:10', 'max:240'],
             'capacidad_diaria' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'envio_gratis_desde' => ['nullable', 'numeric', 'min:0', 'max:99999.99'],

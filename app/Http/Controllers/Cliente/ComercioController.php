@@ -135,7 +135,7 @@ class ComercioController extends Controller
     {
         abort_unless($vendor->is_approved && $vendor->status === 'approved', 404);
 
-        $vendor->load(['vendorDeliveryZones' => fn ($query) => $query->where('activa', true)]);
+        $vendor->load(['vendorDeliveryZones' => fn ($query) => $query->where('activa', true)->with('deliveryZone')]);
 
         $search = trim((string) $request->query('q', ''));
         $categoryId = $request->integer('categoria') ?: null;
@@ -183,7 +183,11 @@ class ComercioController extends Controller
 
         $ratings = $this->ratingsForVendors(collect([$vendor->id]));
         $rating = $ratings->get($vendor->id, ['rating' => null, 'total' => 0]);
-        $deliveryFee = $vendor->vendorDeliveryZones->min('costo_override');
+        $deliveryFee = match ($vendor->modoEntrega()) {
+            Vendor::ENTREGA_PROPIA_GRATIS => 0.0,
+            Vendor::ENTREGA_PROPIA_COBRO => $vendor->vendorDeliveryZones->min(fn ($zona) => $zona->costo_override ?? $zona->deliveryZone?->costo_base),
+            default => $vendor->vendorDeliveryZones->min(fn ($zona) => $zona->deliveryZone?->costo_base),
+        };
         $estimatedTime = $vendor->vendorDeliveryZones->min('tiempo_estimado_min');
         $carrito = $this->currentCartForRequest($request);
         $cartItems = $carrito?->items

@@ -57,6 +57,7 @@ class Pedido extends Model
         'fraud_revisado',
         'notas',
         'tipo_entrega',
+        'reparto_por',
         'propina',
         'saldo_aplicado',
         'descuento_promociones',

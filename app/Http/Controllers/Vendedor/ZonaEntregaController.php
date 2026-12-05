@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Vendedor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vendedor\ZonaEntrega\SyncVendorZonaRequest;
+use App\Models\Vendor;
 use App\Services\Geolocalizacion\VendorZonaEntregaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -38,5 +40,27 @@ class ZonaEntregaController extends Controller
         $this->vendorZonaEntregaService->sync($request->user(), $request->validated());
 
         return back()->with('success', 'Zonas de entrega actualizadas correctamente.');
+    }
+
+    /**
+     * Guarda la forma de reparto de la tienda (configuración inicial obligatoria).
+     */
+    public function reparto(Request $request): RedirectResponse
+    {
+        $this->authorize('manageVendorZones', $request->user());
+        $data = $request->validate([
+            'modo_entrega' => ['required', Rule::in(Vendor::MODOS_ENTREGA)],
+        ], [
+            'modo_entrega.required' => 'Elige cómo vas a entregar tus pedidos.',
+        ]);
+
+        $vendor = $request->user()->vendor;
+        abort_if($vendor === null, 404);
+        $primeraVez = $vendor->modo_entrega === null;
+        $vendor->update(['modo_entrega' => $data['modo_entrega']]);
+
+        return redirect()->route('vendedor.zonas-entrega.index')->with('success', $primeraVez
+            ? 'Listo. Ahora activa las zonas donde entregas.'
+            : 'Forma de reparto actualizada. Aplica a los pedidos nuevos.');
     }
 }

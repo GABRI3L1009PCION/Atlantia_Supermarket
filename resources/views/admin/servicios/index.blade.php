@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends(auth()->user()?->isSuperAdmin() && request()->routeIs('admin.*') ? 'layouts.super-admin' : 'layouts.app')
 
 @section('content')
     <section class="mx-auto max-w-7xl space-y-5 pb-10">

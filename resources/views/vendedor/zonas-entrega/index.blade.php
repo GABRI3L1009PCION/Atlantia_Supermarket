@@ -8,6 +8,46 @@
     @endphp
 
     <section class="mx-auto max-w-[1100px] space-y-4 pb-24">
+        @php
+            $modoEntrega = $zonas['modo_entrega'] ?? null;
+            $opcionesReparto = [
+                \App\Models\Vendor::ENTREGA_PROPIA_GRATIS => ['titulo' => 'Yo reparto, envío gratis', 'texto' => 'Tú llevas los pedidos y el cliente no paga envío.'],
+                \App\Models\Vendor::ENTREGA_PROPIA_COBRO => ['titulo' => 'Yo reparto y cobro mi envío', 'texto' => 'Tú llevas los pedidos y pones el precio del envío en cada zona.'],
+                \App\Models\Vendor::ENTREGA_ATLANTIA => ['titulo' => 'Repartidor de Atlantia Store', 'texto' => 'Un repartidor de Atlantia recoge y entrega. El envío tiene la tarifa fija de Atlantia.'],
+            ];
+        @endphp
+
+        <form method="POST" action="{{ route('vendedor.reparto.update') }}" id="forma-de-reparto" class="rounded-2xl border {{ $modoEntrega === null ? 'border-amber-300 bg-amber-50/60' : 'border-atlantia-rose/15 bg-white' }} p-5 shadow-sm" data-forma-reparto>
+            @csrf
+            @method('PUT')
+            <h2 class="text-lg font-black text-atlantia-ink">¿Cómo entregas tus pedidos?</h2>
+            <p class="mt-0.5 text-sm text-atlantia-ink/60">
+                @if ($modoEntrega === null)
+                    <strong class="text-amber-900">Paso obligatorio:</strong> elige una opción para empezar a usar tu panel.
+                @else
+                    Puedes cambiarlo cuando quieras; aplica a los pedidos nuevos.
+                @endif
+            </p>
+            <div class="mt-4 grid gap-3 md:grid-cols-3">
+                @foreach ($opcionesReparto as $valor => $opcion)
+                    <label class="flex cursor-pointer gap-3 rounded-xl border p-4 transition has-[:checked]:border-atlantia-wine has-[:checked]:bg-atlantia-blush/60 border-atlantia-rose/20 bg-white">
+                        <input type="radio" name="modo_entrega" value="{{ $valor }}" required @checked(old('modo_entrega', $modoEntrega) === $valor) class="mt-1 h-4 w-4 text-atlantia-wine focus:ring-atlantia-rose">
+                        <span>
+                            <span class="block font-black text-atlantia-ink">{{ $opcion['titulo'] }}</span>
+                            <span class="mt-1 block text-sm text-atlantia-ink/60">{{ $opcion['texto'] }}</span>
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+            @error('modo_entrega')
+                <p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>
+            @enderror
+            <div class="mt-4 flex justify-end">
+                <button class="rounded-full bg-atlantia-wine px-5 py-2.5 text-sm font-black text-white shadow-sm">Guardar forma de reparto</button>
+            </div>
+        </form>
+
+        @if ($modoEntrega !== null)
         <form method="POST" action="{{ route('vendedor.zonas-entrega.sync') }}" id="vendor-delivery-zones-form" data-zonas-form>
             @csrf
             @method('PUT')
@@ -80,16 +120,20 @@
                                         @endif
                                     </div>
 
-                                    <label class="col-start-2 flex items-center gap-2 sm:col-start-auto" data-zone-field>
-                                        <span class="text-xs text-atlantia-ink/55">Envío</span>
-                                        <span class="relative">
-                                            <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm font-bold text-atlantia-ink/45">Q</span>
-                                            <input name="zonas[{{ $index }}][costo_override]" value="{{ number_format((float) $zona['costo_envio'], 2, '.', '') }}" type="number" step="0.01" min="0" inputmode="decimal" class="h-9 w-24 rounded-lg border border-atlantia-rose/25 pl-6 pr-2 text-sm font-bold text-atlantia-ink outline-none focus:border-atlantia-wine focus:ring-2 focus:ring-atlantia-blush" aria-label="Costo de envío en {{ $zona['nombre'] }}">
-                                        </span>
-                                        @if (abs((float) $zona['costo_envio'] - (float) $zona['costo_base']) > 0.004)
-                                            <span class="hidden text-[11px] text-atlantia-ink/45 lg:inline" title="Precio sugerido por Atlantia para esta zona">Sugerido Q{{ number_format((float) $zona['costo_base'], 2) }}</span>
-                                        @endif
-                                    </label>
+                                    @if ($modoEntrega === \App\Models\Vendor::ENTREGA_PROPIA_COBRO)
+                                        <label class="col-start-2 flex items-center gap-2 sm:col-start-auto" data-zone-field>
+                                            <span class="text-xs text-atlantia-ink/55">Envío</span>
+                                            <span class="relative">
+                                                <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm font-bold text-atlantia-ink/45">Q</span>
+                                                <input name="zonas[{{ $index }}][costo_override]" value="{{ number_format((float) $zona['costo_envio'], 2, '.', '') }}" type="number" step="0.01" min="0" inputmode="decimal" class="h-9 w-24 rounded-lg border border-atlantia-rose/25 pl-6 pr-2 text-sm font-bold text-atlantia-ink outline-none focus:border-atlantia-wine focus:ring-2 focus:ring-atlantia-blush" aria-label="Costo de envío en {{ $zona['nombre'] }}">
+                                            </span>
+                                        </label>
+                                    @else
+                                        <p class="col-start-2 flex items-center gap-2 sm:col-start-auto" data-zone-field title="{{ $modoEntrega === \App\Models\Vendor::ENTREGA_PROPIA_GRATIS ? 'Repartes tú con envío gratis' : 'Tarifa fijada por Atlantia para esta zona' }}">
+                                            <span class="text-xs text-atlantia-ink/55">Envío</span>
+                                            <span class="text-sm font-bold text-atlantia-ink">{{ (float) $zona['costo_envio'] > 0 ? 'Q'.number_format((float) $zona['costo_envio'], 2) : 'Gratis' }}</span>
+                                        </p>
+                                    @endif
 
                                     <label class="col-start-2 flex items-center gap-2 sm:col-start-auto" data-zone-field>
                                         <span class="text-xs text-atlantia-ink/55">Llega en</span>
@@ -118,6 +162,7 @@
                 </div>
             </div>
         </form>
+        @endif
     </section>
 
     <script @nonce>

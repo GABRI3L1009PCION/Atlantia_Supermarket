@@ -46,6 +46,7 @@
     </div>
     @include('layouts.partials.protect-submit')
     @include('layouts.partials.panel-avisos')
+    @include('layouts.partials.repartidor-gps')
     @stack('scripts')
 </body>
 </html>

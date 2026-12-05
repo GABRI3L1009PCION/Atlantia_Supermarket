@@ -30,6 +30,7 @@ class PaymentSplit extends Model
         'comision_atlantia',
         'comision_pasarela',
         'monto_neto_vendedor',
+        'cobrado_por_vendedor',
         'estado',
         'liquidacion_id',
         'liquidado_at',
@@ -46,6 +47,7 @@ class PaymentSplit extends Model
             'monto_bruto' => 'decimal:2',
             'comision_atlantia' => 'decimal:2',
             'monto_neto_vendedor' => 'decimal:2',
+            'cobrado_por_vendedor' => 'boolean',
             'comision_pasarela' => 'decimal:2',
             'liquidado_at' => 'datetime',
         ];

@@ -175,6 +175,8 @@
                                 @endfor
                             </div>
 
+                            @include('repartidor.pedidos._cobro')
+
                             <div class="flex items-start gap-3 rounded-xl bg-atlantia-blush/70 p-4">
                                 <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-atlantia-wine text-white">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -430,6 +432,7 @@
                             @if ($ruta?->confirmation_code)
                                 <input name="confirmation_code" class="w-full rounded-md border border-atlantia-rose/25 px-3 py-2 text-sm" placeholder="Codigo de entrega">
                             @endif
+                            @include('repartidor.pedidos._cobro')
                             <input type="file" name="foto_entrega" accept="image/*" class="w-full rounded-md border border-atlantia-rose/25 p-2 text-sm">
                             <textarea name="notas" rows="2" class="w-full rounded-md border border-atlantia-rose/25 px-3 py-2 text-sm" placeholder="Nota de entrega"></textarea>
                             <button class="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-black text-white">Pedido entregado</button>

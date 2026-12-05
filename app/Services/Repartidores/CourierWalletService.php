@@ -8,6 +8,7 @@ use App\Models\DeliveryRoute;
 use App\Models\ExternalDeliveryOrder;
 use App\Models\Pedido;
 use App\Models\User;
+use App\Services\Geolocalizacion\DeliveryCoverageService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -124,7 +125,7 @@ class CourierWalletService
     public function recordInternalDelivery(User $user, Pedido $pedido, DeliveryRoute $route): void
     {
         DB::transaction(function () use ($user, $pedido, $route): void {
-            $earning = (float) ($route->estimated_earning ?: $this->defaultInternalEarning($pedido, $route));
+            $earning = (float) $route->estimated_earning > 0 ? (float) $route->estimated_earning : $this->defaultInternalEarning($pedido, $route);
             $tip = (float) $route->tip_amount;
             $bonus = (float) $route->bonus_amount;
             $cashCollected = (float) $route->cash_to_collect;
@@ -325,6 +326,12 @@ class CourierWalletService
      */
     private function defaultInternalEarning(Pedido $pedido, DeliveryRoute $route): float
     {
+        $pagoZona = app(DeliveryCoverageService::class)->pagoRepartidorPara($pedido);
+
+        if ($pagoZona !== null) {
+            return $pagoZona;
+        }
+
         $distanceBonus = ((float) $route->distancia_km) * 2.5;
         $deliveryFeeShare = ((float) $pedido->envio) * 0.75;
 

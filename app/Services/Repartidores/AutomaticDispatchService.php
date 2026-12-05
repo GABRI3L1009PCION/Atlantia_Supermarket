@@ -10,6 +10,7 @@ use App\Models\ExternalDeliveryOrder;
 use App\Models\MarketCourierStatus;
 use App\Models\Pedido;
 use App\Models\User;
+use App\Services\Geolocalizacion\DeliveryCoverageService;
 use App\Services\Geolocalizacion\EtaCalculadorService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,7 @@ class AutomaticDispatchService
         Pedido::query()
             ->whereIn('estado', self::INTERNAL_ELIGIBLE_STATES)
             ->where('tipo_entrega', '!=', 'recoger')
+            ->where('reparto_por', '!=', 'vendedor')
             /* El pedido padre solo agrupa: cada tienda (pedido hijo) tiene su propia entrega. */
             ->whereDoesntHave('pedidosHijos')
             ->whereDoesntHave('deliveryOffers', fn ($query) => $query->where('status', 'accepted'))
@@ -85,7 +87,7 @@ class AutomaticDispatchService
                 ->findOrFail($pedido->id);
 
             /* Los pedidos para recoger en tienda no llevan repartidor. */
-            if (! in_array($pedido->estadoValor(), self::INTERNAL_ELIGIBLE_STATES, true) || $pedido->tipo_entrega === 'recoger') {
+            if (! in_array($pedido->estadoValor(), self::INTERNAL_ELIGIBLE_STATES, true) || $pedido->tipo_entrega === 'recoger' || $pedido->reparto_por === 'vendedor') {
                 return null;
             }
 
@@ -424,7 +426,8 @@ class AutomaticDispatchService
                 'estado' => 'pendiente',
                 'asignada_at' => null,
                 'aceptada_at' => null,
-                'estimated_earning' => round(max(15, ((float) $pedido->envio) * 0.75, 12 + ($deliveryDistance * 2.5)), 2),
+                'estimated_earning' => app(DeliveryCoverageService::class)->pagoRepartidorPara($pedido)
+                    ?? round(max(15, ((float) $pedido->envio) * 0.75, 12 + ($deliveryDistance * 2.5)), 2),
                 'cash_to_collect' => $pedido->metodoPagoValor() === 'efectivo' ? $pedido->montoACobrar() : 0,
                 'tip_amount' => (float) $pedido->propina,
                 'change_required' => $pedido->changeRequiredAmount(),

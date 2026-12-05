@@ -4,6 +4,7 @@ namespace App\Http\Requests\Cliente;
 
 use App\Rules\ContrasenaSegura;
 use App\Support\CoberturaColonias;
+use App\Support\CuentasTransferencia;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -84,7 +85,7 @@ class CheckoutRequest extends FormRequest
             ],
             'programado_fecha' => ['required_if:tipo_entrega,programado', 'nullable', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(14)->toDateString()],
             'programado_hora' => ['nullable', 'date_format:H:i'],
-            'metodo_pago' => ['required', Rule::in(['efectivo', 'transferencia', 'tarjeta'])],
+            'metodo_pago' => ['required', Rule::in(CuentasTransferencia::disponible() ? ['efectivo', 'transferencia', 'tarjeta'] : ['efectivo', 'tarjeta'])],
             'envio' => ['nullable', 'numeric', 'min:0', 'max:9999.99', 'decimal:0,2'],
             'notas' => ['nullable', 'string', 'max:1000'],
             'propina' => ['nullable', 'numeric', 'min:0', 'max:500'],

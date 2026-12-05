@@ -153,7 +153,7 @@
                 ['label' => 'Perfil de la tienda', 'route' => route('vendedor.apariencia.edit'), 'active' => request()->routeIs('vendedor.apariencia.*')],
             ],
             'Entregas y horario' => [
-                ['label' => 'Zonas de entrega', 'route' => route('vendedor.zonas-entrega.index'), 'active' => request()->routeIs('vendedor.zonas-entrega.*')],
+                ['label' => 'Reparto y zonas', 'route' => route('vendedor.zonas-entrega.index'), 'active' => request()->routeIs('vendedor.zonas-entrega.*')],
                 ['label' => 'Horario y pausa', 'route' => route('vendedor.operacion.edit'), 'active' => request()->routeIs('vendedor.operacion.*')],
             ],
             'Mi dinero' => [

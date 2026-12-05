@@ -4,6 +4,7 @@ namespace App\Services\Geolocalizacion;
 
 use App\Models\DeliveryZone;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -22,9 +23,15 @@ class VendorZonaEntregaService
         $disponibles = DeliveryZone::query()->active()->orderBy('nombre')->get();
         $seleccionadas = $vendor?->deliveryZones()->get() ?? new Collection;
         $configuradas = $seleccionadas->keyBy('id');
-        $zonas = $disponibles->map(function (DeliveryZone $zone) use ($configuradas): array {
+        $modo = $vendor?->modoEntrega() ?? Vendor::ENTREGA_ATLANTIA;
+        $zonas = $disponibles->map(function (DeliveryZone $zone) use ($configuradas, $modo): array {
             $selected = $configuradas->get($zone->id);
-            $cost = $selected?->pivot?->costo_override ?? $zone->costo_base;
+            /* Con repartidor de Atlantia rige la tarifa de la zona; si la tienda reparte, ella decide. */
+            $cost = match ($modo) {
+                Vendor::ENTREGA_PROPIA_GRATIS => 0.0,
+                Vendor::ENTREGA_PROPIA_COBRO => $selected?->pivot?->costo_override ?? $zone->costo_base,
+                default => $zone->costo_base,
+            };
             $time = $selected?->pivot?->tiempo_estimado_min ?? 30;
             $active = (bool) ($selected?->pivot?->activa ?? false);
 
@@ -49,6 +56,7 @@ class VendorZonaEntregaService
             'disponibles' => $disponibles,
             'seleccionadas' => $seleccionadas,
             'zonas' => $zonas,
+            'modo_entrega' => $vendor?->modo_entrega,
             'resumen' => [
                 'disponibles' => $zonas->count(),
                 'activas' => $activeCount,
@@ -64,10 +72,12 @@ class VendorZonaEntregaService
      */
     public function sync(User $user, array $data): void
     {
-        $sync = collect($data['zonas'] ?? [])->mapWithKeys(function (array $zona): array {
+        /* Solo la tienda que reparte y cobra su envio pone precio propio. */
+        $cobraPropio = $user->vendor?->modoEntrega() === Vendor::ENTREGA_PROPIA_COBRO;
+        $sync = collect($data['zonas'] ?? [])->mapWithKeys(function (array $zona) use ($cobraPropio): array {
             return [
                 (int) $zona['delivery_zone_id'] => [
-                    'costo_override' => $zona['costo_override'] ?? null,
+                    'costo_override' => $cobraPropio && isset($zona['costo_override']) && $zona['costo_override'] !== '' ? $zona['costo_override'] : null,
                     'tiempo_estimado_min' => $zona['tiempo_estimado_min'] ?? 45,
                     'activa' => $zona['activa'] ?? true,
                 ],

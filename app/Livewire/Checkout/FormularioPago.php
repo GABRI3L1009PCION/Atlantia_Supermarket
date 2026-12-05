@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Checkout;
 
+use App\Support\CuentasTransferencia;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -186,8 +187,20 @@ class FormularioPago extends Component
     /**
      * Renderiza el selector de pago.
      */
+    /**
+     * Transferencia o deposito solo aparece si hay una cuenta activa donde pagar.
+     */
+    public function mount(): void
+    {
+        if (! CuentasTransferencia::disponible()) {
+            $this->metodos = array_values(array_diff($this->metodos, ['transferencia']));
+        }
+    }
+
     public function render(): View
     {
-        return view('livewire.checkout.formulario-pago');
+        return view('livewire.checkout.formulario-pago', [
+            'cuentasTransferencia' => CuentasTransferencia::activas(),
+        ]);
     }
 }
