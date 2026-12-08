@@ -57,6 +57,19 @@ class PedidosVendedorVistaTest extends TestCase
             ->assertDontSee('#'.$preparando->numero_pedido);
     }
 
+    public function test_pagination_buttons_are_in_spanish(): void
+    {
+        $vendor = $this->vendedor();
+        Pedido::factory()->count(25)->create(['vendor_id' => $vendor->id, 'estado' => 'confirmado']);
+
+        $this->actingAs($vendor->user)->get(route('vendedor.pedidos.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Anterior')
+            ->assertSee('Siguiente')
+            ->assertSee('Mostrando')
+            ->assertDontSee('pagination.');
+    }
+
     public function test_order_detail_shows_products_customer_payment_and_next_step(): void
     {
         $vendor = $this->vendedor();
