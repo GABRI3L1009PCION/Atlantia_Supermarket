@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Services\Auth\PasswordResetService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 use Throwable;
 
@@ -34,11 +35,15 @@ class ResetPasswordController extends Controller
     public function store(ResetPasswordRequest $request): RedirectResponse
     {
         try {
-            $this->passwordResetService->resetPassword($request->validated());
+            $estado = $this->passwordResetService->resetPassword($request->validated());
 
-            return redirect()->route('login')->with('success', 'Password actualizado correctamente.');
+            if ($estado !== Password::PASSWORD_RESET) {
+                return back()->withInput($request->only('email'))->with('error', __($estado));
+            }
+
+            return redirect()->route('login')->with('success', __($estado));
         } catch (Throwable) {
-            return back()->withInput($request->only('email'))->with('error', 'El enlace no es valido o expiro.');
+            return back()->withInput($request->only('email'))->with('error', 'No fue posible cambiar la contraseña. Vuelve a intentarlo.');
         }
     }
 }
