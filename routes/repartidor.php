@@ -68,6 +68,8 @@ Route::prefix('repartidor')
 
         Route::get('/entregas-externas', [ExternalDeliveryController::class, 'index'])->name('externas.index');
         Route::get('/entregas-externas/{externalDeliveryOrder:uuid}', [ExternalDeliveryController::class, 'show'])->name('externas.show');
+        Route::get('/entregas-externas/{externalDeliveryOrder:uuid}/chat', [ChatEntregaController::class, 'indexExterna'])->withoutMiddleware('throttle:60,1')->middleware('throttle:150,1')->name('externas.chat.index');
+        Route::post('/entregas-externas/{externalDeliveryOrder:uuid}/chat', [ChatEntregaController::class, 'storeExterna'])->middleware('throttle:30,1')->name('externas.chat.store');
         Route::patch('/entregas-externas/{externalDeliveryOrder:uuid}/llegue-tienda', [ExternalDeliveryController::class, 'arrivedPickup'])->name('externas.arrived-pickup');
         Route::patch('/entregas-externas/{externalDeliveryOrder:uuid}/no-listo', [ExternalDeliveryController::class, 'pickupNotReady'])->name('externas.pickup-not-ready');
         Route::patch('/entregas-externas/{externalDeliveryOrder:uuid}/recoger', [ExternalDeliveryController::class, 'pickedUp'])->name('externas.picked-up');

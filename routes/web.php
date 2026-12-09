@@ -6,6 +6,7 @@ use App\Http\Controllers\Cliente\SaldoController;
 use App\Http\Controllers\ComprobanteCompraController;
 use App\Http\Controllers\ContactoController;
 use App\Http\Controllers\DtePdfController;
+use App\Http\Controllers\EnvioClienteController;
 use App\Http\Controllers\EnvioController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\NotificacionController;
@@ -133,3 +134,17 @@ Route::middleware(['web', 'security.headers'])->group(function (): void {
         }
     }
 });
+
+/*
+| Envíos de tiendas online: el cliente (sin cuenta) sigue su envío y chatea con el repartidor
+| usando el enlace secreto que le comparte Atlantia.
+*/
+Route::prefix('envio/{enlace}')
+    ->where(['enlace' => '[A-Za-z0-9]{40}'])
+    ->as('envios.')
+    ->group(function (): void {
+        Route::get('/', [EnvioClienteController::class, 'show'])->middleware('throttle:60,1')->name('seguimiento');
+        Route::get('/live', [EnvioClienteController::class, 'live'])->middleware('throttle:30,1')->name('cliente-live');
+        Route::get('/chat', [EnvioClienteController::class, 'chatIndex'])->middleware('throttle:150,1')->name('chat.index');
+        Route::post('/chat', [EnvioClienteController::class, 'chatStore'])->middleware('throttle:20,1')->name('chat.store');
+    });

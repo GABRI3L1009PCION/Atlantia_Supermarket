@@ -65,7 +65,7 @@
                 @if ($order->customer_phone)
                     <div class="mt-3 grid gap-2 sm:grid-cols-2">
                         <a href="tel:{{ $order->customer_phone }}" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">Llamar</a>
-                        <a href="https://wa.me/502{{ preg_replace('/\D+/', '', $order->customer_phone) }}" target="_blank" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">WhatsApp</a>
+                        <a href="#chat" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">Escribir al cliente</a>
                     </div>
                 @endif
             </article>
@@ -112,4 +112,18 @@
             </div>
         </article>
     </section>
+
+    @if (app(\App\Services\Chat\ChatEntregaService::class)->visible($order))
+        <div class="mx-auto mt-4 max-w-4xl pb-6">
+            @include('partials.chat-entrega', [
+                'entrega' => $order,
+                'rol' => 'repartidor',
+                'urlLeer' => route('repartidor.externas.chat.index', $order),
+                'urlEnviar' => route('repartidor.externas.chat.store', $order),
+                'nombreOtro' => \Illuminate\Support\Str::of($order->customer_name ?: 'el cliente')->before(' ')->value(),
+                'fotoOtro' => null,
+                'detalleOtro' => 'Cliente de '.$order->store_name,
+            ])
+        </div>
+    @endif
 @endsection

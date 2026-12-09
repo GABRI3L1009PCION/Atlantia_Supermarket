@@ -10,8 +10,9 @@ use Illuminate\Support\Carbon;
  * Mensaje del chat interno de una entrega (cliente <-> repartidor).
  *
  * @property int $id
- * @property int $delivery_route_id
- * @property int $autor_id
+ * @property int|null $delivery_route_id
+ * @property int|null $external_delivery_order_id
+ * @property int|null $autor_id
  * @property string $rol
  * @property string $texto
  * @property Carbon|null $leido_at
@@ -25,7 +26,7 @@ class MensajeEntrega extends Model
 
     protected $table = 'mensajes_entrega';
 
-    protected $fillable = ['delivery_route_id', 'autor_id', 'rol', 'texto', 'leido_at'];
+    protected $fillable = ['delivery_route_id', 'external_delivery_order_id', 'autor_id', 'rol', 'texto', 'leido_at'];
 
     protected function casts(): array
     {

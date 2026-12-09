@@ -172,7 +172,7 @@
                             @endphp
                             <div class="mt-6">
                                 @include('partials.chat-entrega', [
-                                    'ruta' => $chatRuta,
+                                    'entrega' => $chatRuta,
                                     'rol' => 'cliente',
                                     'urlLeer' => route('cliente.pedidos.chat.index', [$pedido, $chatRuta]),
                                     'urlEnviar' => route('cliente.pedidos.chat.store', [$pedido, $chatRuta]),

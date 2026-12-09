@@ -1,11 +1,11 @@
 {{--
     Chat interno de una entrega.
-    Recibe: $ruta (DeliveryRoute), $rol ('cliente'|'repartidor'), $urlLeer, $urlEnviar,
+    Recibe: $entrega (DeliveryRoute o ExternalDeliveryOrder), $rol ('cliente'|'repartidor'), $urlLeer, $urlEnviar,
             $nombreOtro, $fotoOtro (url o null), $detalleOtro (texto corto o null).
 --}}
 @php
     $chatServicio = app(\App\Services\Chat\ChatEntregaService::class);
-    $chatDatos = $chatServicio->datos($ruta, $rol);
+    $chatDatos = $chatServicio->datos($entrega, $rol);
     $chatAbierto = $chatDatos['abierto'];
     $chatRespuestas = $rol === 'repartidor' ? $chatServicio::RESPUESTAS_REPARTIDOR : $chatServicio::RESPUESTAS_CLIENTE;
     $chatInicial = strtoupper(mb_substr(trim((string) $nombreOtro), 0, 1)) ?: '?';
@@ -70,9 +70,9 @@
             </div>
             <form method="POST" action="{{ $urlEnviar }}" class="flex items-end gap-2" data-chat-form data-disable-submit-guard>
                 @csrf
-                <label for="chat-texto-{{ $ruta->id }}" class="sr-only">Escribe un mensaje</label>
+                <label for="chat-texto-{{ $entrega->id }}" class="sr-only">Escribe un mensaje</label>
                 <textarea
-                    id="chat-texto-{{ $ruta->id }}"
+                    id="chat-texto-{{ $entrega->id }}"
                     name="texto"
                     rows="1"
                     maxlength="500"

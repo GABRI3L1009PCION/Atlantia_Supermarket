@@ -18,6 +18,7 @@ class MensajeEntregaNotification extends Notification
         private readonly MensajeEntrega $mensaje,
         private readonly string $enlace,
         private readonly string $numeroPedido,
+        private readonly string $chat,
     ) {}
 
     /**
@@ -39,7 +40,7 @@ class MensajeEntregaNotification extends Notification
             'title' => "{$deQuien} te escribió",
             'message' => "Pedido {$this->numeroPedido}: ".Str::limit($this->mensaje->texto, 80),
             'route' => $this->enlace,
-            'ruta_id' => $this->mensaje->delivery_route_id,
+            'chat' => $this->chat,
             'variant' => 'info',
         ];
     }

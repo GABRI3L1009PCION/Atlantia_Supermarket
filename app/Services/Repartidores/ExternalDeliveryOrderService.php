@@ -91,6 +91,7 @@ class ExternalDeliveryOrderService
             'status' => 'requested',
             'requested_at' => now(),
             'confirmation_code' => (string) random_int(1000, 9999),
+            'enlace_cliente' => Str::random(40),
             'metadata' => $data['metadata'] ?? null,
         ]);
 

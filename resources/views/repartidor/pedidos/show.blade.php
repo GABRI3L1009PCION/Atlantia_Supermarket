@@ -399,7 +399,7 @@
     @if ($mostrarChat)
         <div class="mx-auto mt-4 max-w-4xl pb-6">
             @include('partials.chat-entrega', [
-                'ruta' => $chatRuta,
+                'entrega' => $chatRuta,
                 'rol' => 'repartidor',
                 'urlLeer' => route('repartidor.pedidos.chat.index', $pedido),
                 'urlEnviar' => route('repartidor.pedidos.chat.store', $pedido),
