@@ -68,6 +68,23 @@
             </article>
         </div>
 
+        @php
+            $enlaceCliente = $order->urlCliente();
+            $telefonoCliente = preg_replace('/\D+/', '', (string) $order->customer_phone);
+            $textoCliente = "Hola {$order->customer_name}, Atlantia Store entregará tu pedido de {$order->store_name}. Aquí ves cómo va y puedes escribirle a tu repartidor: {$enlaceCliente}";
+        @endphp
+        <article class="rounded-2xl border border-atlantia-rose/15 bg-white p-5 shadow-[0_10px_26px_rgba(59,6,12,0.05)]" data-enlace-cliente>
+            <h2 class="text-lg font-black text-atlantia-ink">Enlace para el cliente</h2>
+            <p class="mt-1 text-sm text-atlantia-ink/60">Envíaselo a {{ $order->customer_name }}: con él ve cómo va su entrega, su código de entrega y puede chatear con el repartidor sin crear cuenta.</p>
+            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input type="text" readonly value="{{ $enlaceCliente }}" class="min-w-0 flex-1 rounded-md border border-atlantia-rose/30 bg-atlantia-cream/40 px-3 py-2 text-sm" aria-label="Enlace para el cliente">
+                @if ($telefonoCliente)
+                    <a href="https://wa.me/{{ strlen($telefonoCliente) === 8 ? '502'.$telefonoCliente : $telefonoCliente }}?text={{ rawurlencode($textoCliente) }}" target="_blank" rel="noopener" class="rounded-md bg-emerald-600 px-4 py-2 text-center text-sm font-black text-white">Enviar por WhatsApp</a>
+                @endif
+                <a href="{{ $enlaceCliente }}" target="_blank" rel="noopener" class="rounded-md border border-atlantia-rose/25 px-4 py-2 text-center text-sm font-black text-atlantia-wine">Ver página</a>
+            </div>
+        </article>
+
         <article class="rounded-2xl border border-atlantia-rose/15 bg-white p-5 shadow-[0_10px_26px_rgba(59,6,12,0.05)]">
             <h2 class="text-lg font-black text-atlantia-ink">Ofertas enviadas</h2>
             <div class="mt-3 divide-y divide-atlantia-rose/10">

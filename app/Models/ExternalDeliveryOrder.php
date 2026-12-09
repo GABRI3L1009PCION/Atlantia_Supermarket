@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /**
  * Solicitud de entrega creada por una tienda externa en linea.
@@ -91,6 +92,7 @@ class ExternalDeliveryOrder extends Model
         'pickup_issue_reason',
         'proof_photo_path',
         'confirmation_code',
+        'enlace_cliente',
         'confirmation_code_verified_at',
         'cash_issue_reported_at',
         'cash_issue_notes',
@@ -153,6 +155,28 @@ class ExternalDeliveryOrder extends Model
     public function repartidor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'repartidor_id');
+    }
+
+    /**
+     * Mensajes del chat entre el cliente y el repartidor.
+     *
+     * @return HasMany<MensajeEntrega>
+     */
+    public function mensajes(): HasMany
+    {
+        return $this->hasMany(MensajeEntrega::class);
+    }
+
+    /**
+     * Enlace secreto para que el cliente (sin cuenta) siga su envío y chatee con el repartidor.
+     */
+    public function urlCliente(): string
+    {
+        if (! $this->enlace_cliente) {
+            $this->forceFill(['enlace_cliente' => Str::random(40)])->save();
+        }
+
+        return route('envios.seguimiento', $this->enlace_cliente);
     }
 
     /**

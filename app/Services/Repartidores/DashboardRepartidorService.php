@@ -116,27 +116,13 @@ class DashboardRepartidorService
     }
 
     /**
-     * Promociones operativas disponibles.
+     * Incentivos para el repartidor. Hoy Atlantia no tiene bonos activos; si algún día se crean,
+     * deben salir de la configuración y no escribirse aquí.
      *
      * @return array<int, array<string, string>>
      */
     private function promotionsFor($profile): array
     {
-        $level = (string) $profile->reward_level;
-
-        return [
-            [
-                'title' => 'Bono hora pico',
-                'description' => 'Q 10 extra por entrega completada entre 11:30 y 14:00.',
-            ],
-            [
-                'title' => 'Racha segura',
-                'description' => 'Completa 5 entregas sin cancelacion para sumar puntos de recompensa.',
-            ],
-            [
-                'title' => 'Nivel '.$level,
-                'description' => 'Tu nivel actual participa en incentivos y prioridad de ofertas.',
-            ],
-        ];
+        return [];
     }
 }

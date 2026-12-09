@@ -1,19 +1,14 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="mx-auto w-full max-w-full pb-24 sm:max-w-lg md:max-w-2xl xl:max-w-4xl">
-        <div class="overflow-hidden rounded-none bg-[#fbf7f7] shadow-sm sm:rounded-2xl sm:border sm:border-atlantia-rose/20">
-            <header class="bg-atlantia-wine px-4 pb-5 pt-5 text-white sm:px-6 md:px-8">
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <p class="text-xs font-black uppercase tracking-[0.18em] text-white/70">Mis rutas</p>
-                        <h1 class="text-lg font-black leading-tight">Recorridos asignados</h1>
-                    </div>
-                    <a href="{{ route('repartidor.dashboard') }}" class="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-black">Dashboard</a>
-                </div>
-            </header>
+    <section class="mx-auto w-full max-w-4xl space-y-4">
+        <div>
+            <h1 class="text-2xl font-black text-atlantia-ink">Recorridos</h1>
+            <p class="mt-0.5 text-sm text-atlantia-ink/60">Tus recorridos asignados, con distancia y tiempo estimado.</p>
+        </div>
+        @include('repartidor._pestanas-entregas')
 
-            <div class="px-4 py-5 sm:px-6 md:px-8">
+        <div>
                 @forelse ($rutas as $ruta)
                     @php
                         $estadoRuta = match ($ruta->estado) {
@@ -45,11 +40,10 @@
                         </div>
                     </a>
                 @empty
-                    <p class="rounded-xl border border-dashed border-atlantia-rose/25 bg-white p-8 text-center text-sm font-bold text-atlantia-ink/55">Todavia no tienes rutas asignadas.</p>
+                    <p class="rounded-xl border border-dashed border-atlantia-rose/25 bg-white p-8 text-center text-sm font-bold text-atlantia-ink/55">Todavía no tienes recorridos asignados.</p>
                 @endforelse
 
                 <div class="mt-4">{{ $rutas->links() }}</div>
             </div>
-        </div>
     </section>
 @endsection

@@ -19,20 +19,23 @@
     @endphp
 
     <section class="mx-auto max-w-4xl space-y-4">
-        <header class="rounded-lg bg-atlantia-wine p-4 text-white">
-            <a href="{{ route('repartidor.externas.index') }}" class="text-xs font-black text-white/70">Entregas externas</a>
-            <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <h1 class="text-2xl font-black">{{ $order->external_reference }}</h1>
-                    <p class="text-sm text-white/70">{{ $order->store_name }} · {{ $order->status }}</p>
+        @php [$estadoTexto, $estadoClase] = $order->estadoVisible(); @endphp
+        <header class="rounded-2xl border border-atlantia-rose/15 bg-white p-4 shadow-sm">
+            <a href="{{ route('repartidor.externas.index') }}" class="text-sm font-bold text-atlantia-wine">← Pedidos de tiendas online</a>
+            <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h1 class="truncate text-2xl font-black text-atlantia-ink">{{ $order->store_name }}</h1>
+                    <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-atlantia-ink/60">
+                        <span class="rounded px-2 py-0.5 text-xs font-black {{ $estadoClase }}">{{ $estadoTexto }}</span>
+                        {{ $order->external_reference }}
+                    </p>
                 </div>
-                <span class="rounded-md bg-white px-3 py-2 text-sm font-black text-atlantia-wine">Q {{ number_format((float) $order->courier_earning, 2) }}</span>
+                <div class="shrink-0 rounded-xl bg-emerald-50 px-3 py-2 text-right">
+                    <p class="text-[11px] font-bold text-emerald-700/70">Ganas</p>
+                    <p class="text-lg font-black text-emerald-700">Q {{ number_format((float) $order->courier_earning, 2) }}</p>
+                </div>
             </div>
         </header>
-
-        @if (session('success'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{{ session('success') }}</div>
-        @endif
 
         <div class="grid gap-4 lg:grid-cols-2">
             <article class="rounded-lg border border-atlantia-rose/15 bg-white p-4 shadow-sm">
@@ -62,7 +65,7 @@
                 @if ($order->customer_phone)
                     <div class="mt-3 grid gap-2 sm:grid-cols-2">
                         <a href="tel:{{ $order->customer_phone }}" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">Llamar</a>
-                        <a href="https://wa.me/502{{ preg_replace('/\D+/', '', $order->customer_phone) }}" target="_blank" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">WhatsApp</a>
+                        <a href="#chat" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">Escribir al cliente</a>
                     </div>
                 @endif
             </article>
@@ -88,14 +91,14 @@
             <h2 class="text-lg font-black text-atlantia-ink">Acciones</h2>
             <div class="mt-3 grid gap-2 sm:grid-cols-2">
                 @if ($goToPickup && ! $order->arrived_pickup_at)
-                    <form method="POST" action="{{ route('repartidor.externas.arrived-pickup', $order) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegue a tienda</button></form>
+                    <form method="POST" action="{{ route('repartidor.externas.arrived-pickup', $order) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegué a la tienda</button></form>
                 @endif
                 @if (in_array($order->status, ['arrived_pickup', 'pickup_not_ready'], true))
                     <form method="POST" action="{{ route('repartidor.externas.picked-up', $order) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-black text-white">Pedido recogido</button></form>
-                    <form method="POST" action="{{ route('repartidor.externas.pickup-not-ready', $order) }}">@csrf @method('PATCH')<input type="hidden" name="issue_reason" value="Pedido no listo"><button class="w-full rounded-md border border-amber-200 px-4 py-2.5 text-sm font-black text-amber-700">No esta listo</button></form>
+                    <form method="POST" action="{{ route('repartidor.externas.pickup-not-ready', $order) }}">@csrf @method('PATCH')<input type="hidden" name="issue_reason" value="Pedido no listo"><button class="w-full rounded-md border border-amber-200 px-4 py-2.5 text-sm font-black text-amber-700">No está listo</button></form>
                 @endif
                 @if ($goToCustomer && ! $order->arrived_customer_at)
-                    <form method="POST" action="{{ route('repartidor.externas.arrived-customer', $order) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegue al cliente</button></form>
+                    <form method="POST" action="{{ route('repartidor.externas.arrived-customer', $order) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegué con el cliente</button></form>
                 @endif
                 @if ($order->status === 'arrived_customer')
                     <form method="POST" action="{{ route('repartidor.externas.deliver', $order) }}" enctype="multipart/form-data" class="space-y-2 sm:col-span-2">
@@ -109,4 +112,18 @@
             </div>
         </article>
     </section>
+
+    @if (app(\App\Services\Chat\ChatEntregaService::class)->visible($order))
+        <div class="mx-auto mt-4 max-w-4xl pb-6">
+            @include('partials.chat-entrega', [
+                'entrega' => $order,
+                'rol' => 'repartidor',
+                'urlLeer' => route('repartidor.externas.chat.index', $order),
+                'urlEnviar' => route('repartidor.externas.chat.store', $order),
+                'nombreOtro' => \Illuminate\Support\Str::of($order->customer_name ?: 'el cliente')->before(' ')->value(),
+                'fotoOtro' => null,
+                'detalleOtro' => 'Cliente de '.$order->store_name,
+            ])
+        </div>
+    @endif
 @endsection

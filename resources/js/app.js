@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import './load-more';
 import './iva-preview';
 import './acciones-seguras';
+import './chat-entrega';
 
 function initializeStorefront() {
     document.querySelectorAll('[data-storefront-carousel]').forEach((carousel) => {
@@ -22,6 +23,13 @@ function initializeStorefront() {
 
 document.addEventListener('DOMContentLoaded', initializeStorefront);
 document.addEventListener('livewire:navigated', initializeStorefront);
+/* Foto de perfil: se guarda apenas se elige, sin otro botón. */
+document.addEventListener('change', (event) => {
+    const entrada = event.target.closest?.('[data-elegir-foto]');
+    if (entrada?.files?.length && entrada.form) {
+        entrada.form.requestSubmit();
+    }
+});
 document.addEventListener('change', (event) => {
     const form = event.target.closest('[data-storefront-filters]');
     if (form) form.requestSubmit();

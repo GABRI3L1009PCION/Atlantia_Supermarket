@@ -16,7 +16,7 @@ use Illuminate\View\View;
  */
 class EnvioController extends Controller
 {
-    private const PASOS = [
+    public const PASOS = [
         'requested' => 0, 'offered' => 0, 'assigned' => 1, 'accepted' => 1,
         'arrived_pickup' => 1, 'pickup_not_ready' => 1, 'picked_up' => 2, 'arrived_customer' => 2, 'delivered' => 3,
     ];
@@ -66,6 +66,7 @@ class EnvioController extends Controller
             'envio' => $envio,
             'paso' => self::PASOS[$envio->status] ?? 0,
             'cancelado' => $envio->status === 'cancelled',
+            'urlLive' => route('envios.live', $envio->uuid),
         ]);
     }
 
@@ -74,17 +75,24 @@ class EnvioController extends Controller
      */
     public function live(string $uuid): JsonResponse
     {
-        $envio = $this->envio($uuid);
+        return response()->json(self::estadoEnVivo($this->envio($uuid)));
+    }
+
+    /**
+     * @return array{estado: string, paso: int, repartidor: array{latitude: float, longitude: float}|null}
+     */
+    public static function estadoEnVivo(ExternalDeliveryOrder $envio): array
+    {
         $enCamino = in_array($envio->status, ['picked_up', 'arrived_customer'], true);
         $gps = $enCamino
             ? MarketCourierStatus::query()->where('external_delivery_order_id', $envio->id)->latest('timestamp_gps')->first()
             : null;
 
-        return response()->json([
+        return [
             'estado' => $envio->status,
             'paso' => self::PASOS[$envio->status] ?? 0,
             'repartidor' => $gps ? ['latitude' => (float) $gps->latitude, 'longitude' => (float) $gps->longitude] : null,
-        ]);
+        ];
     }
 
     private function envio(string $uuid): ExternalDeliveryOrder
