@@ -20,7 +20,7 @@
         <div class="min-w-0">
             @include('layouts.partials.app-header')
 
-            <main id="contenido-principal" class="min-w-0 px-4 py-6 sm:px-6 lg:px-8" tabindex="-1">
+            <main id="contenido-principal" @class(['min-w-0 px-4 py-6 sm:px-6 lg:px-8', 'pb-28 xl:pb-6' => auth()->user()?->hasRole('repartidor')]) tabindex="-1">
                 @include('layouts.partials.breadcrumbs')
                 @include('layouts.partials.impersonation-banner')
                 @include('layouts.partials.flash')
@@ -47,6 +47,9 @@
     @include('layouts.partials.protect-submit')
     @include('layouts.partials.panel-avisos')
     @include('layouts.partials.repartidor-gps')
+    @if (auth()->user()?->hasRole('repartidor'))
+        @include('layouts.partials.repartidor-bottom-nav')
+    @endif
     @stack('scripts')
 </body>
 </html>

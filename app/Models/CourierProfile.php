@@ -64,6 +64,7 @@ class CourierProfile extends Model
         'availability_status',
         'service_scope',
         'vehicle_type',
+        'photo_path',
         'reward_level',
         'reward_points',
         'rating',
@@ -86,6 +87,14 @@ class CourierProfile extends Model
         'last_online_at',
         'last_offline_at',
     ];
+
+    /**
+     * Dirección pública de la foto de perfil, o null si no tiene.
+     */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path ? '/storage/'.ltrim($this->photo_path, '/') : null;
+    }
 
     /**
      * Obtiene los casts del modelo.

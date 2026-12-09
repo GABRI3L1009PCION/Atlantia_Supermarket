@@ -56,14 +56,8 @@
             ['label' => 'Mensajes', 'route' => route('empleado.mensajes.index'), 'active' => request()->routeIs('empleado.mensajes.*')],
             ['label' => 'Resenas', 'route' => route('empleado.resenas.index'), 'active' => request()->routeIs('empleado.resenas.*')],
         ],
-        $user?->hasRole('repartidor') => [
-            ['label' => 'Vista general', 'route' => route('repartidor.dashboard'), 'active' => request()->routeIs('repartidor.dashboard')],
-            ['label' => 'Entregas', 'route' => route('repartidor.pedidos.index'), 'active' => request()->routeIs('repartidor.pedidos.*')],
-            ['label' => 'Tiendas online', 'route' => route('repartidor.externas.index'), 'active' => request()->routeIs('repartidor.externas.*')],
-            ['label' => 'Rutas', 'route' => route('repartidor.rutas.index'), 'active' => request()->routeIs('repartidor.rutas.*')],
-            ['label' => 'Ganancias', 'route' => route('repartidor.ganancias.index'), 'active' => request()->routeIs('repartidor.ganancias.*')],
-            ['label' => 'Soporte', 'route' => route('repartidor.soporte.index'), 'active' => request()->routeIs('repartidor.soporte.*')],
-        ],
+        /* El repartidor usa el menú inferior en el celular. */
+        $user?->hasRole('repartidor') => [],
         default => [],
     };
 
@@ -159,6 +153,7 @@
                 ['label' => 'Ganancias', 'route' => route('repartidor.ganancias.index'), 'active' => request()->routeIs('repartidor.ganancias.*')],
                 ['label' => 'Historial', 'route' => route('repartidor.historial.index'), 'active' => request()->routeIs('repartidor.historial.*')],
                 ['label' => 'Soporte', 'route' => route('repartidor.soporte.index'), 'active' => request()->routeIs('repartidor.soporte.*')],
+                ['label' => 'Mi perfil', 'route' => route('repartidor.perfil.edit'), 'active' => request()->routeIs('repartidor.perfil.*')],
             ],
         ],
         default => [],
@@ -197,7 +192,7 @@
     };
 @endphp
 
-<header class="{{ request()->routeIs('repartidor.dashboard', 'repartidor.pedidos.show', 'repartidor.ganancias.index', 'repartidor.historial.index') ? 'hidden md:sticky md:block' : 'sticky' }} top-0 z-50 border-b border-atlantia-rose/15 bg-white shadow-sm">
+<header class="sticky top-0 z-50 border-b border-atlantia-rose/15 bg-white shadow-sm">
     <div class="flex h-14 items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
 
         {{-- Izquierda: logo + titulo --}}

@@ -23,7 +23,8 @@
             ? 'https://waze.com/ul?ll=' . $direccion->latitude . ',' . $direccion->longitude . '&navigate=yes'
             : null;
         $telefono = $direccion?->telefono_contacto;
-        $whatsapp = $telefono ? preg_replace('/\D+/', '', $telefono) : null;
+        $chatRuta = app(\App\Services\Chat\ChatEntregaService::class)->rutaDelRepartidor($pedido, auth()->user());
+        $mostrarChat = $chatRuta && (app(\App\Services\Chat\ChatEntregaService::class)->abierto($chatRuta) || $chatRuta->mensajes()->exists());
         $pickupName = $ruta?->pickup_name ?? $pedido->vendor?->business_name ?? 'Atlantia Supermarket';
         $pickupAddress = $ruta?->pickup_address ?? $pedido->vendor?->direccion_comercial ?? $pedido->vendor?->municipio ?? 'Centro operativo Atlantia';
         $pickupZone = $pedido->vendor?->municipio ?? $ruta?->pickup_notes ?? 'Punto de recogida';
@@ -42,55 +43,24 @@
     @endphp
 
     @if ($enRuta)
-        <section class="-mx-4 -my-6 min-h-screen bg-[#fbf7f7] pb-6 text-atlantia-ink md:hidden">
-            <header class="bg-atlantia-wine px-5 pb-5 pt-5 text-white">
-                <div class="flex min-h-12 items-center justify-between gap-3">
-                    <a href="{{ route('repartidor.dashboard') }}" class="grid h-11 w-11 place-items-center rounded-full text-white active:scale-95" aria-label="Volver">
-                        <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M15 5 8 12l7 7M9 12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </a>
-                    <h1 class="truncate text-xl font-black">En camino al cliente</h1>
-                    <a href="{{ route('repartidor.soporte.index') }}" class="grid h-11 w-11 place-items-center rounded-full border-2 border-white/85 text-white active:scale-95" aria-label="Ayuda">
-                        <span class="text-2xl font-black leading-none">?</span>
-                    </a>
-                </div>
-            </header>
-
-            <div class="relative h-[21rem] overflow-hidden rounded-b-[1.75rem] bg-[#f3eee8]" style="background-image: linear-gradient(31deg, rgba(148, 163, 184, .35) 1px, transparent 1px), linear-gradient(121deg, rgba(148, 163, 184, .28) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.62), rgba(255,255,255,.62)); background-size: 42px 42px, 56px 56px, 100% 100%;">
-                <div class="absolute left-0 top-4 h-36 w-24 rotate-12 rounded-full bg-emerald-100/85"></div>
-                <div class="absolute right-3 top-16 h-20 w-28 rotate-12 rounded-full bg-emerald-100/85"></div>
-                <svg class="absolute inset-0 h-full w-full" viewBox="0 0 390 340" fill="none" aria-hidden="true" preserveAspectRatio="none">
-                    <path d="M74 166 L132 205 L170 130 L236 170 L280 67" stroke="#7f0b18" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="280" cy="67" r="9" fill="#7f0b18"/>
-                </svg>
-                <span class="absolute left-[20%] top-[37%] grid h-14 w-14 place-items-center rounded-full bg-atlantia-wine text-white shadow-lg">
-                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/>
-                        <circle cx="12" cy="9" r="2.8" fill="white"/>
-                    </svg>
-                </span>
-                <span class="absolute right-[18%] top-[9%] grid h-16 w-16 place-items-center rounded-full bg-atlantia-wine text-white shadow-lg">
-                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5Z"/>
-                    </svg>
-                </span>
-                <a
-                    href="{{ $deliveryMaps ?? route('repartidor.pedidos.show', $pedido) }}"
-                    @if ($deliveryMaps) target="_blank" @endif
-                    class="absolute bottom-9 right-5 grid h-16 w-16 place-items-center rounded-full bg-atlantia-wine text-white shadow-[0_14px_34px_rgba(139,8,50,0.28)]"
-                    aria-label="Navegar al cliente"
-                >
-                    <svg class="h-8 w-8 -rotate-12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M20.7 3.3 3.9 10.4c-.9.4-.8 1.7.2 1.9l7.2 1.4 1.4 7.2c.2 1 1.5 1.1 1.9.2l7.1-16.8c.3-.7-.3-1.3-1-1Z"/>
-                    </svg>
-                </a>
-            </div>
-
-            <div class="relative z-10 mx-4 -mt-8 space-y-3">
-                @if (session('success'))
-                    <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">{{ session('success') }}</div>
+        <section class="-mx-4 -mt-2 pb-6 text-atlantia-ink md:hidden">
+            <div class="px-4 pt-2">
+                <a href="{{ route('repartidor.pedidos.index') }}" class="text-sm font-bold text-atlantia-wine">← Mis entregas</a>
+                <h1 class="mt-1 text-2xl font-black text-atlantia-ink">En camino al cliente</h1>
+                @if ($deliveryMaps || $deliveryWaze)
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                        @if ($deliveryMaps)
+                            <a href="{{ $deliveryMaps }}" target="_blank" rel="noopener" class="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-atlantia-wine px-3 text-sm font-black text-white" aria-label="Ir al cliente con Google Maps">Google Maps</a>
+                        @endif
+                        @if ($deliveryWaze)
+                            <a href="{{ $deliveryWaze }}" target="_blank" rel="noopener" class="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-atlantia-rose/30 bg-white px-3 text-sm font-black text-atlantia-wine" aria-label="Ir al cliente con Waze">Waze</a>
+                        @endif
+                    </div>
+                @else
+                    <p class="mt-2 rounded-lg bg-atlantia-blush/60 px-3 py-2 text-xs font-bold text-atlantia-ink/70">Esta dirección no tiene ubicación en el mapa. Llama para confirmar cómo llegar.</p>
                 @endif
+            </div>
+            <div class="relative z-10 mx-4 mt-4 space-y-3">
 
                 <article class="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-[0_16px_38px_rgba(42,16,24,0.10)]">
                     <div class="flex min-w-0 items-center gap-4">
@@ -110,7 +80,7 @@
                                 </svg>
                             </a>
                         @endif
-                        <a href="{{ $whatsapp ? 'https://wa.me/502' . $whatsapp : route('repartidor.soporte.index') }}" @if ($whatsapp) target="_blank" @endif class="grid h-12 w-12 place-items-center rounded-full bg-white text-atlantia-wine shadow-[0_10px_24px_rgba(42,16,24,0.13)]" aria-label="Enviar mensaje">
+                        <a href="#chat" class="grid h-12 w-12 place-items-center rounded-full bg-white text-atlantia-wine shadow-[0_10px_24px_rgba(42,16,24,0.13)]" aria-label="Escribir al cliente">
                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <path d="M5 5h14v10H8l-3 3V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
                                 <path d="M9 10h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -130,14 +100,14 @@
                             </span>
                             <div>
                                 <h2 class="text-xl font-black text-atlantia-ink">Confirma llegada</h2>
-                                <p class="mt-1 text-base leading-6 text-atlantia-ink/65">Cuando estes frente al cliente, marca llegada para solicitar el codigo de entrega.</p>
+                                <p class="mt-1 text-base leading-6 text-atlantia-ink/65">Cuando estés frente al cliente, marca tu llegada para pedirle el código de entrega.</p>
                             </div>
                         </div>
                         <form method="POST" action="{{ route('repartidor.pedidos.arrived-customer', $pedido) }}" class="mt-5">
                             @csrf
                             @method('PATCH')
                             <button class="min-h-14 w-full rounded-2xl bg-atlantia-wine px-5 text-xl font-black text-white shadow-[0_12px_28px_rgba(139,8,50,0.22)]">
-                                Llegue al cliente
+                                Llegué con el cliente
                             </button>
                         </form>
                     @else
@@ -149,8 +119,8 @@
                                 </svg>
                             </span>
                             <div>
-                                <h2 class="text-xl font-black text-atlantia-ink">Codigo de entrega</h2>
-                                <p class="mt-1 text-base leading-6 text-atlantia-ink/65">Pide al cliente el codigo de 4 digitos para completar la entrega de forma segura.</p>
+                                <h2 class="text-xl font-black text-atlantia-ink">Código de entrega</h2>
+                                <p class="mt-1 text-base leading-6 text-atlantia-ink/65">Pide al cliente el código de 4 dígitos para completar la entrega.</p>
                             </div>
                         </div>
 
@@ -184,7 +154,7 @@
                                         <path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
                                 </span>
-                                <p class="text-sm font-bold leading-6 text-atlantia-ink/70">Esta orden solo se marca como entregada despues de verificar correctamente el codigo.</p>
+                                <p class="text-sm font-bold leading-6 text-atlantia-ink/70">El pedido se marca como entregado solo después de verificar el código.</p>
                             </div>
 
                             <button class="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-atlantia-wine px-5 text-xl font-black text-white shadow-[0_12px_28px_rgba(139,8,50,0.22)]">
@@ -201,54 +171,24 @@
         </section>
     @endif
 
-    <section class="{{ $enRuta ? 'hidden' : '' }} -mx-4 -my-6 min-h-screen bg-white text-atlantia-ink md:hidden">
-        <header class="bg-atlantia-wine px-5 pb-5 pt-5 text-white">
-            <div class="flex min-h-12 items-center justify-between gap-3">
-                <a href="{{ route('repartidor.dashboard') }}" class="grid h-11 w-11 place-items-center rounded-full text-white active:scale-95" aria-label="Volver">
-                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M15 5 8 12l7 7M9 12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
-                <h1 class="truncate text-xl font-black">{{ $mobileTitle }}</h1>
-                <a href="{{ route('repartidor.soporte.index') }}" class="grid h-11 w-11 place-items-center rounded-full border-2 border-white/85 text-white active:scale-95" aria-label="Ayuda">
-                    <span class="text-2xl font-black leading-none">?</span>
-                </a>
-            </div>
-        </header>
-
-        <div class="relative h-[22rem] overflow-hidden bg-[#f3eee8]" style="background-image: linear-gradient(31deg, rgba(148, 163, 184, .35) 1px, transparent 1px), linear-gradient(121deg, rgba(148, 163, 184, .28) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.62), rgba(255,255,255,.62)); background-size: 42px 42px, 56px 56px, 100% 100%;">
-            <div class="absolute left-8 top-24 h-16 w-24 rotate-12 rounded-full bg-emerald-100/85"></div>
-            <div class="absolute right-6 top-8 h-20 w-24 rotate-12 rounded-full bg-emerald-100/85"></div>
-            <svg class="absolute inset-0 h-full w-full" viewBox="0 0 390 360" fill="none" aria-hidden="true" preserveAspectRatio="none">
-                <path d="M94 118 L170 198 L228 158 L304 119 L336 148" stroke="#7f0b18" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="absolute left-[22%] top-[29%] grid h-14 w-14 place-items-center rounded-full bg-atlantia-wine text-white shadow-lg">
-                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/>
-                    <circle cx="12" cy="9" r="2.8" fill="white"/>
-                </svg>
-            </span>
-            <span class="absolute right-[15%] top-[34%] grid h-16 w-16 place-items-center rounded-full bg-atlantia-wine text-white shadow-lg">
-                <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5Z"/>
-                </svg>
-            </span>
-            <a
-                href="{{ $pickupMaps ?? route('repartidor.pedidos.show', $pedido) }}"
-                @if ($pickupMaps) target="_blank" @endif
-                class="absolute bottom-9 right-5 grid h-16 w-16 place-items-center rounded-full bg-atlantia-wine text-white shadow-[0_14px_34px_rgba(139,8,50,0.28)]"
-                aria-label="Navegar al establecimiento"
-            >
-                <svg class="h-8 w-8 -rotate-12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M20.7 3.3 3.9 10.4c-.9.4-.8 1.7.2 1.9l7.2 1.4 1.4 7.2c.2 1 1.5 1.1 1.9.2l7.1-16.8c.3-.7-.3-1.3-1-1Z"/>
-                </svg>
-            </a>
-        </div>
-
-        <article class="relative z-10 mx-4 -mt-10 rounded-[2rem] bg-white p-5 shadow-[0_22px_54px_rgba(42,16,24,0.14)]">
-            @if (session('success'))
-                <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">{{ session('success') }}</div>
+    <section class="{{ $enRuta ? 'hidden' : '' }} -mx-4 -mt-2 pb-6 text-atlantia-ink md:hidden">
+        <div class="px-4 pt-2">
+            <a href="{{ route('repartidor.pedidos.index') }}" class="text-sm font-bold text-atlantia-wine">← Mis entregas</a>
+            <h1 class="mt-1 text-2xl font-black text-atlantia-ink">{{ $mobileTitle }}</h1>
+            @if ($pickupMaps || $pickupWaze)
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                @if ($pickupMaps)
+                    <a href="{{ $pickupMaps }}" target="_blank" rel="noopener" class="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-atlantia-wine px-3 text-sm font-black text-white" aria-label="Ir a la tienda con Google Maps">Google Maps</a>
+                @endif
+                @if ($pickupWaze)
+                    <a href="{{ $pickupWaze }}" target="_blank" rel="noopener" class="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-atlantia-rose/30 bg-white px-3 text-sm font-black text-atlantia-wine" aria-label="Ir a la tienda con Waze">Waze</a>
+                @endif
+                </div>
+            @else
+                <p class="mt-2 rounded-lg bg-atlantia-blush/60 px-3 py-2 text-xs font-bold text-atlantia-ink/70">Esta dirección no tiene ubicación en el mapa. Llama para confirmar cómo llegar.</p>
             @endif
+        </div>
+        <article class="relative z-10 mx-4 mt-4 rounded-[2rem] bg-white p-5 shadow-[0_22px_54px_rgba(42,16,24,0.14)]">
 
             <div class="flex items-start justify-between gap-4">
                 <div class="flex min-w-0 items-center gap-4">
@@ -284,12 +224,12 @@
                         @csrf
                         @method('PATCH')
                         <button class="min-h-14 w-full rounded-2xl bg-atlantia-wine px-5 text-xl font-black text-white shadow-[0_12px_28px_rgba(139,8,50,0.22)]">
-                            Llegue al establecimiento
+                            Llegué a la tienda
                         </button>
                     </form>
                 @else
                     <button disabled class="min-h-14 w-full rounded-2xl bg-atlantia-wine/80 px-5 text-xl font-black text-white">
-                        {{ $ruta?->arrived_pickup_at ? 'Llegada registrada' : 'Llegue al establecimiento' }}
+                        {{ $ruta?->arrived_pickup_at ? 'Llegada registrada' : 'Llegué a la tienda' }}
                     </button>
                 @endif
 
@@ -347,9 +287,6 @@
             </div>
         </header>
 
-        @if (session('success'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{{ session('success') }}</div>
-        @endif
 
         <div class="grid gap-4 lg:grid-cols-2">
             <article class="rounded-lg border border-atlantia-rose/15 bg-white p-4 shadow-sm">
@@ -383,9 +320,7 @@
                 @if ($telefono)
                     <div class="mt-3 grid gap-2 sm:grid-cols-2">
                         <a href="tel:{{ $telefono }}" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">Llamar</a>
-                        @if ($whatsapp)
-                            <a href="https://wa.me/502{{ $whatsapp }}" target="_blank" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">WhatsApp</a>
-                        @endif
+                        <a href="#chat" class="rounded-md bg-emerald-50 px-4 py-2 text-center text-sm font-black text-emerald-700">Escribir al cliente</a>
                     </div>
                 @endif
             </article>
@@ -394,7 +329,7 @@
         <article class="rounded-lg border border-atlantia-rose/15 bg-white p-4 shadow-sm">
             <h2 class="text-lg font-black text-atlantia-ink">Cobro y pedido</h2>
             <div class="mt-3 grid gap-2 sm:grid-cols-4">
-                <div class="rounded-md bg-slate-50 p-3"><p class="text-xs text-atlantia-ink/55">Metodo</p><p class="font-black text-atlantia-ink">{{ ucfirst($pedido->metodoPagoValor()) }}</p></div>
+                <div class="rounded-md bg-slate-50 p-3"><p class="text-xs text-atlantia-ink/55">Método de pago</p><p class="font-black text-atlantia-ink">{{ ucfirst($pedido->metodoPagoValor()) }}</p></div>
                 <div class="rounded-md bg-slate-50 p-3"><p class="text-xs text-atlantia-ink/55">Cobrar</p><p class="font-black text-atlantia-ink">Q {{ number_format((float) ($ruta?->cash_to_collect ?? 0), 2) }}</p></div>
                 <div class="rounded-md bg-slate-50 p-3"><p class="text-xs text-atlantia-ink/55">Pagar comercio</p><p class="font-black text-atlantia-ink">Q {{ number_format((float) ($ruta?->cash_to_pay_pickup ?? 0), 2) }}</p></div>
                 <div class="rounded-md bg-emerald-50 p-3"><p class="text-xs text-emerald-700/70">Ganar</p><p class="font-black text-emerald-700">Q {{ number_format((float) ($ruta?->estimated_earning ?? 0) + (float) ($ruta?->tip_amount ?? 0) + (float) ($ruta?->bonus_amount ?? 0), 2) }}</p></div>
@@ -419,18 +354,18 @@
                         <form method="POST" action="{{ route('repartidor.pedidos.accept', $pedido) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-black text-white">Aceptar entrega</button></form>
                         <form method="POST" action="{{ route('repartidor.pedidos.reject', $pedido) }}">@csrf @method('PATCH')<input type="hidden" name="reason" value="No disponible"><button class="w-full rounded-md border border-red-200 px-4 py-2.5 text-sm font-black text-red-700">Rechazar</button></form>
                     @elseif (! $ruta?->arrived_pickup_at)
-                        <form method="POST" action="{{ route('repartidor.pedidos.arrived-pickup', $pedido) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegue al establecimiento</button></form>
+                        <form method="POST" action="{{ route('repartidor.pedidos.arrived-pickup', $pedido) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegué a la tienda</button></form>
                     @elseif ($ready && ! $ruta?->picked_up_at)
                         <form method="POST" action="{{ route('repartidor.pedidos.pickup', $pedido) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-black text-white">Pedido recogido</button></form>
                         <form method="POST" action="{{ route('repartidor.pedidos.pickup-not-ready', $pedido) }}">@csrf @method('PATCH')<input name="pickup_issue_reason" class="mb-2 w-full rounded-md border border-atlantia-rose/25 px-3 py-2 text-sm" placeholder="Motivo"><button class="w-full rounded-md border border-amber-200 px-4 py-2.5 text-sm font-black text-amber-700">Pedido no listo</button></form>
                     @elseif ($enRuta && ! $ruta?->arrived_customer_at)
-                        <form method="POST" action="{{ route('repartidor.pedidos.arrived-customer', $pedido) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegue al cliente</button></form>
+                        <form method="POST" action="{{ route('repartidor.pedidos.arrived-customer', $pedido) }}">@csrf @method('PATCH')<button class="w-full rounded-md bg-atlantia-wine px-4 py-2.5 text-sm font-black text-white">Llegué con el cliente</button></form>
                     @elseif ($enRuta)
                         <form method="POST" action="{{ route('repartidor.pedidos.deliver', $pedido) }}" enctype="multipart/form-data" class="space-y-2 sm:col-span-2">
                             @csrf
                             @method('PATCH')
                             @if ($ruta?->confirmation_code)
-                                <input name="confirmation_code" class="w-full rounded-md border border-atlantia-rose/25 px-3 py-2 text-sm" placeholder="Codigo de entrega">
+                                <input name="confirmation_code" class="w-full rounded-md border border-atlantia-rose/25 px-3 py-2 text-sm" placeholder="Código de entrega">
                             @endif
                             @include('repartidor.pedidos._cobro')
                             <input type="file" name="foto_entrega" accept="image/*" class="w-full rounded-md border border-atlantia-rose/25 p-2 text-sm">
@@ -460,4 +395,18 @@
             </form>
         </article>
     </section>
+
+    @if ($mostrarChat)
+        <div class="mx-auto mt-4 max-w-4xl pb-6">
+            @include('partials.chat-entrega', [
+                'ruta' => $chatRuta,
+                'rol' => 'repartidor',
+                'urlLeer' => route('repartidor.pedidos.chat.index', $pedido),
+                'urlEnviar' => route('repartidor.pedidos.chat.store', $pedido),
+                'nombreOtro' => \Illuminate\Support\Str::of($customerName)->before(' ')->value() ?: 'el cliente',
+                'fotoOtro' => null,
+                'detalleOtro' => null,
+            ])
+        </div>
+    @endif
 @endsection

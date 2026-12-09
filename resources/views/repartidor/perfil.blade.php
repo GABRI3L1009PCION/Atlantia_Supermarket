@@ -6,20 +6,41 @@
         $promedio = (float) $perfil->rating;
     @endphp
 
-    <section class="mx-auto max-w-[760px] space-y-4 px-4 pb-24 pt-4 sm:px-0">
+    <section class="mx-auto max-w-[760px] space-y-4">
         <div>
             <h1 class="text-2xl font-black text-atlantia-ink">Mi perfil</h1>
-            <p class="mt-0.5 text-sm text-atlantia-ink/60">Tus datos de contacto, tu vehículo y lo que opinan tus clientes.</p>
+            <p class="mt-0.5 text-sm text-atlantia-ink/60">Tu foto, tus datos de contacto, tu vehículo y lo que opinan tus clientes.</p>
         </div>
 
         <article class="rounded-xl border border-atlantia-rose/15 bg-white p-5">
-            <div class="flex items-center gap-3">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-atlantia-wine text-lg font-black text-white">{{ \App\Support\MenuCuenta::iniciales($user->name) }}</span>
-                <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-4">
+                @if ($foto = $perfil->photoUrl())
+                    <img src="{{ $foto }}" alt="Tu foto de perfil" class="h-20 w-20 shrink-0 rounded-full object-cover ring-2 ring-atlantia-blush" data-foto-perfil>
+                @else
+                    <span class="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-atlantia-wine text-2xl font-black text-white">{{ \App\Support\MenuCuenta::iniciales($user->name) }}</span>
+                @endif
+                <div class="min-w-0 flex-1">
                     <p class="truncate text-base font-black text-atlantia-ink">{{ $user->name }}</p>
                     <p class="truncate text-xs text-atlantia-ink/55">{{ $user->email }}</p>
+                    <form method="POST" action="{{ route('repartidor.perfil.foto.update') }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap items-center gap-2">
+                        @csrf
+                        <label class="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-atlantia-rose/30 bg-white px-3 text-sm font-bold text-atlantia-wine hover:bg-atlantia-blush">
+                            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required class="sr-only" data-elegir-foto>
+                            {{ $perfil->photo_path ? 'Cambiar foto' : 'Elegir foto' }}
+                        </label>
+                        <noscript><button type="submit" class="min-h-10 rounded-lg bg-atlantia-wine px-4 text-sm font-bold text-white">Subir</button></noscript>
+                    </form>
+                    @if ($perfil->photo_path)
+                        <form method="POST" action="{{ route('repartidor.perfil.foto.destroy') }}" class="mt-1">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-xs font-bold text-atlantia-ink/50 underline">Quitar foto</button>
+                        </form>
+                    @endif
+                    @error('foto') <span class="mt-1 block text-xs font-bold text-red-600">{{ $message }}</span> @enderror
                 </div>
             </div>
+            <p class="mt-3 text-xs text-atlantia-ink/55">Usa una foto clara de tu cara: ayuda a que la tienda y el cliente te reconozcan.</p>
 
             <form method="POST" action="{{ route('repartidor.perfil.update') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
                 @csrf
@@ -82,9 +103,22 @@
             @endif
         </article>
 
-        <div class="grid gap-3 sm:grid-cols-2">
-            <a href="{{ route('repartidor.ganancias.index') }}" class="rounded-xl border border-atlantia-rose/15 bg-white p-4 text-sm font-bold text-atlantia-wine hover:bg-atlantia-blush">Cuenta bancaria y retiros →</a>
-            <a href="{{ route('cuenta.seguridad') }}" class="rounded-xl border border-atlantia-rose/15 bg-white p-4 text-sm font-bold text-atlantia-wine hover:bg-atlantia-blush">Contraseña y seguridad →</a>
-        </div>
+        <nav class="overflow-hidden rounded-xl border border-atlantia-rose/15 bg-white" aria-label="Más opciones">
+            @foreach ([
+                ['Historial de entregas', route('repartidor.historial.index')],
+                ['Cuenta bancaria y retiros', route('repartidor.ganancias.index')],
+                ['Soporte', route('repartidor.soporte.index')],
+                ['Contraseña y seguridad', route('cuenta.seguridad')],
+            ] as [$texto, $url])
+                <a href="{{ $url }}" class="flex min-h-12 items-center justify-between border-b border-atlantia-rose/10 px-4 text-sm font-bold text-atlantia-ink last:border-b-0 hover:bg-atlantia-blush">
+                    {{ $texto }}
+                    <svg class="h-4 w-4 text-atlantia-ink/40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+            @endforeach
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="flex min-h-12 w-full items-center px-4 text-left text-sm font-bold text-red-700 hover:bg-red-50">Cerrar sesión</button>
+            </form>
+        </nav>
     </section>
 @endsection

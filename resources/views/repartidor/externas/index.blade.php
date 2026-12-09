@@ -1,14 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="mx-auto max-w-5xl space-y-4">
-        <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <p class="text-xs font-black uppercase tracking-[0.18em] text-atlantia-rose">Tiendas online</p>
-                <h1 class="text-2xl font-black text-atlantia-ink">Entregas externas</h1>
-            </div>
-            <a href="{{ route('repartidor.dashboard') }}" class="rounded-md border border-atlantia-rose/30 px-4 py-2 text-sm font-black text-atlantia-wine">Dashboard</a>
-        </header>
+    <section class="mx-auto w-full max-w-4xl space-y-4">
+        <div>
+            <h1 class="text-2xl font-black text-atlantia-ink">Pedidos de tiendas online</h1>
+            <p class="mt-0.5 text-sm text-atlantia-ink/60">Envíos que piden negocios de fuera de Atlantia Store: recoges en su local y entregas a su cliente.</p>
+        </div>
+        @include('repartidor._pestanas-entregas')
 
         <div class="grid gap-3">
             @forelse ($orders as $order)
@@ -16,7 +14,8 @@
                     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <span class="rounded bg-atlantia-blush px-2 py-1 text-xs font-black text-atlantia-wine">{{ $order->status }}</span>
+                                @php [$estadoTexto, $estadoClase] = $order->estadoVisible(); @endphp
+                                <span class="rounded px-2 py-1 text-xs font-black {{ $estadoClase }}">{{ $estadoTexto }}</span>
                                 <span class="text-xs text-atlantia-ink/45">{{ $order->external_reference }}</span>
                             </div>
                             <h2 class="mt-2 text-lg font-black text-atlantia-ink">{{ $order->store_name }}</h2>
@@ -25,7 +24,7 @@
                         </div>
                         <div class="grid grid-cols-3 gap-2 text-center md:min-w-80">
                             <div class="rounded-md bg-slate-50 p-2">
-                                <p class="text-xs text-atlantia-ink/50">KM</p>
+                                <p class="text-xs text-atlantia-ink/50">Distancia</p>
                                 <p class="font-black text-atlantia-ink">{{ number_format((float) $order->estimated_distance_km, 1) }}</p>
                             </div>
                             <div class="rounded-md bg-slate-50 p-2">
@@ -41,8 +40,8 @@
                 </a>
             @empty
                 <div class="rounded-lg border border-dashed border-atlantia-rose/25 bg-white p-10 text-center">
-                    <p class="text-lg font-black text-atlantia-ink">Sin entregas externas asignadas</p>
-                    <p class="mt-1 text-sm text-atlantia-ink/55">Las solicitudes de tiendas online apareceran aqui.</p>
+                    <p class="text-lg font-black text-atlantia-ink">Sin pedidos de tiendas online</p>
+                    <p class="mt-1 text-sm text-atlantia-ink/55">Cuando aceptes un envío de una tienda online, aparecerá aquí.</p>
                 </div>
             @endforelse
         </div>

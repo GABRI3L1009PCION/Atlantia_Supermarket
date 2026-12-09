@@ -1,31 +1,14 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="mx-auto w-full max-w-full pb-24 sm:max-w-lg md:max-w-2xl xl:max-w-4xl">
-        <div class="overflow-hidden rounded-none bg-[#fbf7f7] shadow-sm sm:rounded-2xl sm:border sm:border-atlantia-rose/20">
+    <section class="mx-auto w-full max-w-4xl space-y-4">
+        <div>
+            <h1 class="text-2xl font-black text-atlantia-ink">Mis entregas</h1>
+            <p class="mt-0.5 text-sm text-atlantia-ink/60">Pedidos de las tiendas de Atlantia Store que te asignaron.</p>
+        </div>
+        @include('repartidor._pestanas-entregas')
 
-            <header class="bg-atlantia-wine px-4 pb-5 pt-5 text-white sm:px-6 md:px-8">
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <p class="text-xs font-black uppercase tracking-[0.18em] text-white/70">Mis pedidos</p>
-                        <h1 class="text-lg font-black leading-tight">Entregas asignadas</h1>
-                    </div>
-                    <a
-                        href="{{ route('repartidor.dashboard') }}"
-                        class="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-black"
-                    >
-                        Dashboard
-                    </a>
-                </div>
-            </header>
-
-            <div class="px-4 py-5 sm:px-6 md:px-8">
-                @if (session('success'))
-                    <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
+        <div>
                 @forelse ($pedidos as $pedido)
                     @php
                         $estado = $pedido->estadoValor();
@@ -74,7 +57,7 @@
                         <div class="flex-shrink-0 text-right">
                             <p class="text-lg font-black text-atlantia-wine">Q {{ number_format((float) $pedido->total, 2) }}</p>
                             <p class="mt-1 rounded bg-atlantia-blush px-2 py-1 text-[10px] font-black uppercase text-atlantia-ink/60">
-                                {{ ucfirst($pedido->metodoPagoValor()) }}
+                                {{ ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transferencia' => 'Transferencia', 'pos' => 'POS'][$pedido->metodoPagoValor()] ?? ucfirst($pedido->metodoPagoValor()) }}
                             </p>
                         </div>
                     </a>
@@ -82,24 +65,11 @@
                     <div class="rounded-xl border border-dashed border-atlantia-rose/30 p-10 text-center">
                         <p class="text-lg font-black text-atlantia-ink">Sin pedidos asignados</p>
                         <p class="mt-2 text-sm text-atlantia-ink/55">
-                            Cuando administracion te asigne una entrega aparecera aqui.
+                            Cuando aceptes un pedido o te asignen una entrega, aparecerá aquí.
                         </p>
-                        <a href="{{ route('repartidor.dashboard') }}" class="mt-4 inline-block rounded-lg bg-atlantia-wine px-5 py-3 text-sm font-black text-white">
-                            Ir al dashboard
-                        </a>
                     </div>
                 @endforelse
             </div>
-        </div>
 
-        {{-- Bottom nav --}}
-        <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-atlantia-rose/15 bg-white px-4 py-2 pb-safe shadow-[0_-8px_24px_rgba(42,16,24,0.08)] xl:hidden">
-            <div class="mx-auto grid max-w-2xl grid-cols-4 text-center text-xs font-black sm:text-sm">
-                <a href="{{ route('repartidor.dashboard') }}" class="rounded-lg px-2 py-2.5 text-atlantia-ink/55">Entregas</a>
-                <a href="{{ route('repartidor.rutas.index') }}" class="rounded-lg px-2 py-2.5 text-atlantia-ink/55">Ruta</a>
-                <a href="{{ route('repartidor.pedidos.index') }}" class="rounded-lg px-2 py-2.5 text-atlantia-wine">Pedidos</a>
-                <a href="#" class="rounded-lg px-2 py-2.5 text-atlantia-ink/55">Perfil</a>
-            </div>
-        </nav>
     </section>
 @endsection

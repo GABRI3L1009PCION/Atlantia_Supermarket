@@ -3,6 +3,7 @@
 use App\Http\Controllers\Cliente\CarritoController;
 use App\Http\Controllers\Cliente\CatalogoController;
 use App\Http\Controllers\Cliente\CategoriaController;
+use App\Http\Controllers\Cliente\ChatEntregaController;
 use App\Http\Controllers\Cliente\CheckoutController;
 use App\Http\Controllers\Cliente\ComercioController;
 use App\Http\Controllers\Cliente\DenunciaController;
@@ -81,6 +82,8 @@ Route::prefix('cliente')
     ->middleware(['auth', 'verified', 'role:cliente', 'throttle:120,1'])
     ->group(function (): void {
         Route::get('/pedidos/{pedido:uuid}', [PedidoController::class, 'show'])->name('pedidos.show');
+        Route::get('/pedidos/{pedido:uuid}/chat/{ruta:uuid}', [ChatEntregaController::class, 'index'])->withoutScopedBindings()->name('pedidos.chat.index');
+        Route::post('/pedidos/{pedido:uuid}/chat/{ruta:uuid}', [ChatEntregaController::class, 'store'])->middleware('throttle:30,1')->withoutScopedBindings()->name('pedidos.chat.store');
         Route::post('/tiendas/{vendor:slug}/denunciar', [DenunciaController::class, 'store'])->middleware('throttle:5,60')->name('tiendas.denunciar');
         Route::post('/pedidos/{pedido:uuid}/calificar-repartidor', [PedidoController::class, 'calificarRepartidor'])->middleware('throttle:10,1')->name('pedidos.calificar-repartidor');
         Route::post('/pedidos/{pedido:uuid}/cancelar', [PedidoController::class, 'cancelar'])->middleware('throttle:5,1')->name('pedidos.cancelar');

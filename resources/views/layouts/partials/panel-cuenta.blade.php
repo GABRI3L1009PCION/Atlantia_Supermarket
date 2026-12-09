@@ -10,6 +10,7 @@
     $cuentaPrimerNombre = \Illuminate\Support\Str::of($cuentaNombre)->explode(' ')->first();
     $cuentaIniciales = collect(preg_split('/\s+/', trim($cuentaNombre)) ?: [])
         ->filter()->take(2)->map(fn ($parte) => mb_strtoupper(mb_substr($parte, 0, 1)))->join('') ?: 'A';
+    $cuentaFoto = $cuentaUsuario?->hasRole('repartidor') ? $cuentaUsuario->courierProfile?->photoUrl() : null;
     $servicioNotificaciones = app(\App\Services\Notificaciones\NotificationService::class);
     $notificacionesPanel = $cuentaUsuario ? $servicioNotificaciones->latest($cuentaUsuario, 8) : collect();
     $noLeidasPanel = $cuentaUsuario ? $servicioNotificaciones->unreadCount($cuentaUsuario) : 0;
@@ -55,7 +56,11 @@
 {{-- Menú de la cuenta --}}
 <div class="relative" x-data="{ abierto: false }" x-on:click.outside="abierto = false" x-on:keydown.escape.window="abierto = false">
     <button type="button" x-on:click="abierto = !abierto" :aria-expanded="abierto.toString()" aria-haspopup="menu" class="flex items-center gap-2.5 rounded-xl py-1 pl-1 pr-2 transition hover:bg-atlantia-blush/50">
-        <span class="grid h-8 w-8 place-items-center rounded-full bg-[linear-gradient(135deg,#3a0004_0%,#6e000a_100%)] text-xs font-black text-white">{{ $cuentaIniciales }}</span>
+        @if ($cuentaFoto)
+            <img src="{{ $cuentaFoto }}" alt="" class="h-8 w-8 rounded-full object-cover">
+        @else
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-[linear-gradient(135deg,#3a0004_0%,#6e000a_100%)] text-xs font-black text-white">{{ $cuentaIniciales }}</span>
+        @endif
         <span class="hidden text-left leading-tight md:block">
             <span class="block max-w-40 truncate text-sm font-black text-atlantia-ink">{{ $cuentaPrimerNombre }}</span>
             <span class="block text-[11px] font-semibold text-atlantia-ink/45">{{ $etiquetaRol ?? 'Mi cuenta' }}</span>

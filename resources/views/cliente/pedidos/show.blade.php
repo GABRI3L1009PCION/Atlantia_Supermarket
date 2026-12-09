@@ -158,6 +158,32 @@
                     </div>
                     @endunless
 
+                    @auth
+                        @php
+                            $chatServicio = app(\App\Services\Chat\ChatEntregaService::class);
+                            $chatRutas = $chatServicio->rutasDelCliente($pedido, auth()->user())
+                                ->filter(fn ($r) => $chatServicio->abierto($r) || $r->mensajes()->exists());
+                        @endphp
+                        @foreach ($chatRutas as $chatRuta)
+                            @php
+                                $perfilRep = $chatRuta->repartidor?->courierProfile;
+                                $vehiculo = $perfilRep?->vehicle_type;
+                                $nombreRep = \Illuminate\Support\Str::of($chatRuta->repartidor?->name ?? 'tu repartidor')->before(' ')->value();
+                            @endphp
+                            <div class="mt-6">
+                                @include('partials.chat-entrega', [
+                                    'ruta' => $chatRuta,
+                                    'rol' => 'cliente',
+                                    'urlLeer' => route('cliente.pedidos.chat.index', [$pedido, $chatRuta]),
+                                    'urlEnviar' => route('cliente.pedidos.chat.store', [$pedido, $chatRuta]),
+                                    'nombreOtro' => $nombreRep,
+                                    'fotoOtro' => $perfilRep?->photoUrl(),
+                                    'detalleOtro' => 'Tu repartidor'.($vehiculo ? ' · '.$vehiculo : '').($chatRutas->count() > 1 ? ' · '.($chatRuta->pickup_name ?? '') : ''),
+                                ])
+                            </div>
+                        @endforeach
+                    @endauth
+
                     <div class="mt-8 rounded-lg border border-atlantia-rose/20 bg-white p-5">
                         <h3 class="text-lg font-black text-atlantia-ink">Timeline operativo</h3>
                         <div class="mt-4 space-y-4">

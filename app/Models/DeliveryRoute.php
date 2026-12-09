@@ -132,6 +132,16 @@ class DeliveryRoute extends Model
     }
 
     /**
+     * Mensajes del chat entre el cliente y el repartidor.
+     *
+     * @return HasMany<MensajeEntrega>
+     */
+    public function mensajes(): HasMany
+    {
+        return $this->hasMany(MensajeEntrega::class);
+    }
+
+    /**
      * Filtra rutas por estado.
      *
      * @param  Builder<DeliveryRoute>  $query
